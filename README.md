@@ -1,7 +1,6 @@
-# Persona Shell — Alpha 0.0.2 (visual rebuild)
+# Persona Shell — Alpha 0.0.2 (application prototype)
 
-Este paquete reemplaza el prototipo visual anterior. Es una base de interfaz Qt 6/QML,
-de pantalla completa y navegable con teclado. No modifica Niri ni su configuración.
+Base Qt 6/QML a pantalla completa para probar la experiencia Persona 3 Reload. No modifica Niri ni su configuración.
 
 ## Dependencias
 - Qt 6 Base
@@ -18,17 +17,16 @@ make -j2
 ```
 
 ## Controles
-- Flecha arriba / abajo: cambiar selección.
-- Enter: abrir sección.
+- Flecha arriba / abajo: navegar por el menú o la lista.
+- Escribir: filtrar aplicaciones en tiempo real.
+- Enter: abrir una sección o ejecutar la aplicación seleccionada.
 - Escape: volver al menú; desde el menú cierra la shell.
-- También puedes seleccionar una sección con el ratón.
 
-## Estado real de esta entrega
-- Rehecha la composición visual: planos diagonales, paleta azul/cian, acento rosa,
-  tipografía inclinada y grande, formas abstractas superpuestas y trazos ambientales.
-- Navegación funcional entre las cinco secciones.
-- Las secciones internas son marcadores visuales por ahora; no se presentan como
-  funciones de sistema ya implementadas.
-- La detección y lanzamiento de aplicaciones, integración con Niri y servicios
-  de sistema no están incluidos en esta revisión visual.
+## Estado de esta entrega
+- Pantalla principal Persona 3 Reload con cinco secciones y navegación por teclado.
+- Aplicación: lectura de entradas `.desktop` desde ubicaciones de usuario y del sistema, categorías automáticas, búsqueda insensible a mayúsculas y diacríticos, vista previa con icono y lanzamiento mediante Enter.
+- Sistema, Archivos, Config y Sesión siguen siendo marcadores visuales.
+- La integración completa con Niri, favoritos y organización manual siguen pendientes.
 - El código no escribe ni modifica `~/.config/niri`.
+
+La implementación todavía necesita compilación y prueba en el equipo real antes de considerarse validada.

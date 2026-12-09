@@ -8,26 +8,104 @@ Window {
     width: 1920
     height: 1080
     title: "Persona Shell — Persona 3 Reload"
-    color: "#06172f"
+    color: "#041126"
 
     Item {
         id: scene
         anchors.fill: parent
         focus: true
 
-        property var sections: ["SKILL", "ITEM", "EQUIP", "PERSONA", "STATS", "QUEST", "SOCIAL LINK", "CALENDAR", "SYSTEM"]
         property var shellSections: ["Aplicación", "Sistema", "Archivos", "Config", "Sesión"]
-        property int selectedIndex: 1
+        property var sectionCodes: ["01", "02", "03", "04", "05"]
+        property int selectedIndex: 0
         property string currentPage: ""
         property real motion: 0
         property bool reducedMotion: false
+        property string appSearchText: ""
+        property string appCategory: "Todas"
+        property int selectedAppIndex: -1
+        property var filteredApplications: []
+        property var appCategories: ["Todas"]
+        property var selectedApp: null
+        property string appLaunchStatus: ""
+
+        function normalizeSearch(value) {
+            return String(value).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        }
+
+        function refreshApplications() {
+            var allApps = appCatalog.applications
+            var categories = ["Todas"]
+            for (var i = 0; i < allApps.length; ++i) {
+                var category = allApps[i].category || "Other"
+                if (categories.indexOf(category) === -1)
+                    categories.push(category)
+            }
+            categories.sort()
+            categories.splice(categories.indexOf("Todas"), 1)
+            categories.unshift("Todas")
+            appCategories = categories
+
+            if (categories.indexOf(appCategory) === -1)
+                appCategory = "Todas"
+
+            var needle = normalizeSearch(appSearchText.trim())
+            var results = []
+            for (var j = 0; j < allApps.length; ++j) {
+                var app = allApps[j]
+                var categoryMatch = appCategory === "Todas" || app.category === appCategory
+                var searchable = normalizeSearch(app.name + " " + app.genericName + " " + app.comment)
+                if (categoryMatch && (!needle || searchable.indexOf(needle) !== -1))
+                    results.push(app)
+            }
+
+            filteredApplications = results
+            selectedAppIndex = results.length > 0 ? 0 : -1
+            selectedApp = results.length > 0 ? results[0] : null
+            appLaunchStatus = ""
+        }
+
+        function selectApplication(index) {
+            if (index < 0 || index >= filteredApplications.length)
+                return
+            selectedAppIndex = index
+            selectedApp = filteredApplications[index]
+            appLaunchStatus = ""
+        }
+
+        function launchSelectedApplication() {
+            if (!selectedApp)
+                return
+            var allApps = appCatalog.applications
+            for (var i = 0; i < allApps.length; ++i) {
+                if (allApps[i].desktopId === selectedApp.desktopId) {
+                    appLaunchStatus = appCatalog.launch(i)
+                        ? "INICIANDO APLICACIÓN..."
+                        : "NO SE PUDO INICIAR"
+                    return
+                }
+            }
+            appLaunchStatus = "APLICACIÓN NO DISPONIBLE"
+        }
+
+        onCurrentPageChanged: {
+            if (currentPage === "Aplicación")
+                refreshApplications()
+        }
+
+        Connections {
+            target: appCatalog
+            function onApplicationsChanged() {
+                scene.refreshApplications()
+            }
+        }
 
         Timer {
-            interval: 32
+            interval: 48
             repeat: true
             running: !scene.reducedMotion
             onTriggered: {
-                scene.motion = (scene.motion + 0.45) % 10000
+                scene.motion = (scene.motion + 0.7) % 10000
                 waves.requestPaint()
             }
         }
@@ -35,200 +113,257 @@ Window {
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#061426" }
-                GradientStop { position: 0.42; color: "#063b86" }
-                GradientStop { position: 0.72; color: "#087ce0" }
-                GradientStop { position: 1.0; color: "#071c58" }
+                GradientStop { position: 0.0; color: "#030b1b" }
+                GradientStop { position: 0.34; color: "#06275d" }
+                GradientStop { position: 0.70; color: "#0876ca" }
+                GradientStop { position: 1.0; color: "#04143b" }
             }
         }
 
-        // Grandes planos diagonales: la composición no es una tarjeta centrada.
+        // Diagonal principal: se mueve lentamente para que el fondo nunca quede congelado.
         Rectangle {
+            id: cyanPlane
             width: parent.width * 0.58
-            height: parent.height * 1.5
-            x: parent.width * 0.43 + Math.sin(scene.motion / 180) * 18
-            y: -parent.height * 0.22
+            height: parent.height * 1.55
+            x: parent.width * 0.46 + Math.sin(scene.motion / 210) * 28
+            y: -parent.height * 0.25
             rotation: 17
             gradient: Gradient {
-                GradientStop { position: 0; color: "#05d8f0" }
-                GradientStop { position: 0.55; color: "#0876d9" }
-                GradientStop { position: 1; color: "#082e91" }
+                GradientStop { position: 0.0; color: "#05dff4" }
+                GradientStop { position: 0.48; color: "#087bdc" }
+                GradientStop { position: 1.0; color: "#092b83" }
             }
-            opacity: 0.88
+            opacity: 0.82
         }
 
         Rectangle {
-            width: parent.width * 0.33
-            height: parent.height * 1.35
-            x: parent.width * 0.75
-            y: -parent.height * 0.15
+            id: darkPlane
+            width: parent.width * 0.31
+            height: parent.height * 1.5
+            x: parent.width * 0.76
+            y: -parent.height * 0.22
             rotation: 17
-            color: "#061a48"
-            opacity: 0.68
+            color: "#03102d"
+            opacity: 0.78
         }
 
         Rectangle {
-            width: parent.width * 0.22
-            height: parent.height * 1.2
-            x: parent.width * 0.82
-            y: -parent.height * 0.1
+            width: parent.width * 0.12
+            height: parent.height * 1.4
+            x: parent.width * 0.88 + Math.sin(scene.motion / 145) * 13
+            y: -parent.height * 0.18
             rotation: 17
-            color: "#19d5ee"
-            opacity: 0.13
+            color: "#38efff"
+            opacity: 0.16
         }
 
-        // Silueta gráfica abstracta en el borde izquierdo.
-        Canvas {
-            id: leftArtwork
-            x: 0
-            y: 0
-            width: parent.width * 0.34
-            height: parent.height
-            opacity: 0.96
-            onPaint: {
-                var c = getContext("2d")
-                c.clearRect(0, 0, width, height)
+        // Grandes marcas gráficas en el borde: varias capas, no una silueta minimalista.
+        Item {
+            x: -parent.width * 0.08
+            y: parent.height * 0.12
+            width: parent.width * 0.38
+            height: parent.height * 0.78
+            rotation: -9
 
-                c.fillStyle = "#f7fbff"
-                c.beginPath()
-                c.moveTo(0, height * 0.06)
-                c.lineTo(width * 0.54, height * 0.12)
-                c.lineTo(width * 0.79, height * 0.36)
-                c.lineTo(width * 0.62, height * 0.52)
-                c.lineTo(width * 0.78, height * 0.68)
-                c.lineTo(width * 0.34, height * 0.88)
-                c.lineTo(0, height * 0.78)
-                c.closePath()
-                c.fill()
-
-                c.fillStyle = "#07162e"
-                c.beginPath()
-                c.moveTo(0, height * 0.22)
-                c.lineTo(width * 0.31, height * 0.31)
-                c.lineTo(width * 0.16, height * 0.43)
-                c.lineTo(0, height * 0.39)
-                c.closePath()
-                c.fill()
-
-                c.fillStyle = "#04d7ef"
-                c.beginPath()
-                c.moveTo(width * 0.58, height * 0.02)
-                c.lineTo(width * 0.72, height * 0.14)
-                c.lineTo(width * 0.63, height * 0.29)
-                c.lineTo(width * 0.53, height * 0.17)
-                c.closePath()
-                c.fill()
-
-                c.fillStyle = "#ec4774"
-                c.beginPath()
-                c.moveTo(width * 0.09, height * 0.69)
-                c.lineTo(width * 0.17, height * 0.73)
-                c.lineTo(width * 0.11, height * 0.82)
-                c.closePath()
-                c.fill()
+            Rectangle {
+                x: 0; y: 0
+                width: parent.width * 0.58; height: parent.height * 0.15
+                color: "#00dff5"; opacity: 0.78
+                rotation: -17
+            }
+            Rectangle {
+                x: parent.width * 0.08; y: parent.height * 0.24
+                width: parent.width * 0.72; height: parent.height * 0.045
+                color: "#e94b83"; opacity: 0.92
+                rotation: -17
+            }
+            Rectangle {
+                x: parent.width * 0.02; y: parent.height * 0.34
+                width: parent.width * 0.48; height: parent.height * 0.20
+                color: "#06112f"; opacity: 0.82
+                rotation: -17
+            }
+            Rectangle {
+                x: parent.width * 0.18; y: parent.height * 0.62
+                width: parent.width * 0.64; height: parent.height * 0.07
+                color: "#50eaff"; opacity: 0.64
+                rotation: -17
+            }
+            Rectangle {
+                x: parent.width * 0.40; y: parent.height * 0.78
+                width: parent.width * 0.34; height: parent.height * 0.12
+                color: "#e94b83"; opacity: 0.84
+                rotation: -17
             }
         }
 
-        // Trazos ambientales animados.
+        // Anillos diagonales que giran despacio detrás del menú.
+        Item {
+            x: parent.width * 0.69
+            y: parent.height * 0.20
+            width: parent.height * 0.60
+            height: parent.height * 0.60
+            rotation: -18
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: "transparent"
+                border.color: "#7ceeff"
+                border.width: 3
+                opacity: 0.18
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.72
+                height: parent.height * 0.72
+                radius: width / 2
+                color: "transparent"
+                border.color: "#ff5c91"
+                border.width: 2
+                opacity: 0.25
+            }
+            RotationAnimation on rotation {
+                from: -18; to: 342
+                duration: 52000
+                loops: Animation.Infinite
+                running: !scene.reducedMotion
+            }
+        }
+
+        // Partículas geométricas flotantes.
+        Repeater {
+            model: 18
+            delegate: Rectangle {
+                property real baseY: parent.height * (0.12 + (index % 8) * 0.105)
+                width: 5 + (index % 3) * 3
+                height: width
+                x: parent.width * (0.31 + (index * 37 % 65) / 100)
+                y: baseY
+                rotation: 45
+                color: index % 4 === 0 ? "#ff6b9c" : "#9af6ff"
+                opacity: 0.24 + (index % 4) * 0.10
+
+                SequentialAnimation on y {
+                    running: !scene.reducedMotion
+                    loops: Animation.Infinite
+                    NumberAnimation { to: baseY - 38 - (index % 4) * 12; duration: 2600 + index * 170; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: baseY; duration: 2900 + index * 130; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+
         Canvas {
             id: waves
             anchors.fill: parent
             onPaint: {
                 var c = getContext("2d")
                 c.clearRect(0, 0, width, height)
-                for (var i = 0; i < 9; ++i) {
-                    var y = height * (0.10 + i * 0.055)
+                for (var i = 0; i < 13; ++i) {
+                    var y = height * (0.12 + i * 0.052)
                     c.beginPath()
-                    c.moveTo(width * 0.28, y)
-                    c.bezierCurveTo(width * 0.48, y - 80 + Math.sin(scene.motion / 90 + i) * 22,
-                                    width * 0.72, y + 100, width * 1.04, y - 20)
-                    c.strokeStyle = i % 3 === 0 ? "rgba(113,246,255,0.23)" : "rgba(255,255,255,0.09)"
-                    c.lineWidth = i % 3 === 0 ? 3 : 1.5
+                    c.moveTo(width * 0.24, y)
+                    c.bezierCurveTo(width * 0.45, y - 95 + Math.sin(scene.motion / 105 + i) * 28,
+                                    width * 0.72, y + 78, width * 1.04, y - 28)
+                    c.strokeStyle = i % 3 === 0 ? "rgba(111,244,255,0.25)" : "rgba(255,255,255,0.075)"
+                    c.lineWidth = i % 3 === 0 ? 3 : 1.4
                     c.stroke()
                 }
             }
         }
 
         Text {
-            x: parent.width * 0.80
-            y: parent.height * 0.27
+            x: parent.width * 0.78
+            y: parent.height * 0.18
             text: "3"
-            font.pixelSize: parent.height * 0.62
+            font.pixelSize: parent.height * 0.78
             font.bold: true
             font.italic: true
             color: "#d7f7ff"
-            opacity: 0.12
-            rotation: -8
+            opacity: 0.10
+            rotation: -11
         }
 
+        // Cabecera con jerarquía fuerte.
         Text {
-            x: parent.width * 0.035
-            y: parent.height * 0.055
+            x: parent.width * 0.045
+            y: parent.height * 0.045
             text: "PERSONA SHELL"
-            color: "white"
-            font.pixelSize: Math.max(15, parent.height * 0.022)
+            color: "#ffffff"
+            font.pixelSize: Math.max(17, parent.height * 0.024)
             font.bold: true
-            font.letterSpacing: 5
+            font.letterSpacing: 6
         }
         Rectangle {
-            x: parent.width * 0.19
-            y: parent.height * 0.078
-            width: parent.width * 0.77
-            height: 1
-            color: "#78eaff"
-            opacity: 0.48
+            x: parent.width * 0.045
+            y: parent.height * 0.091
+            width: parent.width * 0.91
+            height: 2
+            color: "#74edff"
+            opacity: 0.55
         }
         Text {
             anchors.right: parent.right
-            anchors.rightMargin: parent.width * 0.035
-            y: parent.height * 0.055
-            text: "PERSONA 3 RELOAD   /   ALPHA 0.0.2"
-            color: "#7eeaff"
-            font.pixelSize: Math.max(10, parent.height * 0.013)
+            anchors.rightMargin: parent.width * 0.045
+            y: parent.height * 0.045
+            text: "PERSONA 3 RELOAD   //   ALPHA 0.0.2"
+            color: "#91f3ff"
+            font.pixelSize: Math.max(11, parent.height * 0.014)
+            font.bold: true
             font.letterSpacing: 2
         }
 
         Text {
-            x: parent.width * 0.34
-            y: parent.height * 0.19
-            text: "月光館学園"
+            x: parent.width * 0.31
+            y: parent.height * 0.145
+            text: "月光館学園  //  SEES TERMINAL"
             color: "#8deeff"
-            font.pixelSize: parent.height * 0.018
+            font.pixelSize: parent.height * 0.019
             font.letterSpacing: 5
         }
         Text {
-            x: parent.width * 0.33
-            y: parent.height * 0.225
+            x: parent.width * 0.30
+            y: parent.height * 0.185
             text: scene.currentPage === "" ? "PERSONA 3" : scene.currentPage.toUpperCase()
-            color: "white"
-            font.pixelSize: parent.height * 0.075
+            color: "#ffffff"
+            font.pixelSize: parent.height * 0.092
             font.bold: true
-            font.letterSpacing: 3
+            font.italic: true
+            font.letterSpacing: 2
         }
         Text {
-            x: parent.width * 0.335
-            y: parent.height * 0.315
+            x: parent.width * 0.315
+            y: parent.height * 0.292
             text: scene.currentPage === "" ? "RELOAD" : "TARTARUS // SYSTEM"
-            color: "#48d9ff"
+            color: "#4ce7ff"
             font.pixelSize: parent.height * 0.027
-            font.letterSpacing: 10
+            font.bold: true
+            font.letterSpacing: 11
+        }
+
+        Rectangle {
+            x: parent.width * 0.315
+            y: parent.height * 0.345
+            width: parent.width * 0.18
+            height: 5
+            color: "#f34f86"
+            rotation: -2
         }
         Rectangle {
-            x: parent.width * 0.335
-            y: parent.height * 0.365
+            x: parent.width * 0.315
+            y: parent.height * 0.357
             width: parent.width * 0.11
-            height: 4
-            color: "#54eaff"
+            height: 2
+            color: "#8cf5ff"
             rotation: -2
         }
 
-        // Menú principal: tipografía grande, inclinación y selección con acento cálido.
+        // Menú principal: cada opción es una pieza gráfica que crece en su sitio.
         Item {
             id: menu
             visible: scene.currentPage === ""
-            x: parent.width * 0.34
+            x: parent.width * 0.315
             y: parent.height * 0.405
-            width: parent.width * 0.53
+            width: parent.width * 0.54
             height: parent.height * 0.49
 
             Repeater {
@@ -236,48 +371,125 @@ Window {
                 delegate: Item {
                     id: menuEntry
                     property bool selected: index === scene.selectedIndex
-                    x: index * 13
-                    y: index * (menu.height * 0.178)
-                    width: menu.width * 0.91
-                    height: menu.height * 0.17
-                    rotation: -7 + index * 0.35
+                    property real driftX: 0
+                    property real driftY: 0
+                    property real driftRotation: 0
+                    property real baseOffsetX: [-4, 10, -7, 12, -3][index]
+                    property real baseTilt: [-1.4, 1.1, -0.8, 1.3, -1.0][index]
+                    property real selectionShift: selected ? -8 : 18
+                    property real selectionScale: selected ? 1.045 : 1.0
+                    property real restingTilt: selected ? -3.0 : baseTilt
+                    x: selectionShift + baseOffsetX + driftX
+                    y: index * (menu.height * 0.17) + driftY
+                    width: selected ? menu.width * 0.96 : menu.width * 0.88
+                    height: menu.height * 0.15
+                    z: selected ? 10 : 2
+                    rotation: restingTilt + driftRotation
+                    transformOrigin: Item.Center
+                    transform: Scale {
+                        origin.x: menuEntry.width / 2
+                        origin.y: menuEntry.height / 2
+                        xScale: menuEntry.selectionScale
+                        yScale: menuEntry.selectionScale
+                    }
+
+                    Behavior on selectionScale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+                    Behavior on selectionShift { NumberAnimation { duration: 280; easing.type: Easing.OutBack } }
+                    Behavior on restingTilt { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+
+                    // Deriva desigual y lenta: cada placa tiene su propio ritmo.
+                    SequentialAnimation on driftX {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? -2.5 : 2.5; duration: 1050 + index * 190; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? 3 : -2.5; duration: 780 + index * 230; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1250 + index * 110; easing.type: Easing.OutCubic }
+                    }
+                    SequentialAnimation on driftY {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1180 + index * 150; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -1 : 1.3; duration: 840 + index * 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1370 + index * 90; easing.type: Easing.OutCubic }
+                    }
+                    SequentialAnimation on driftRotation {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: index % 2 === 0 ? 0.28 : -0.24; duration: 1450 + index * 170; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -0.22 : 0.3; duration: 920 + index * 190; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1510 + index * 130; easing.type: Easing.OutCubic }
+                    }
 
                     Rectangle {
+                        property real plateInset: menuEntry.selected ? 0 : 5
                         anchors.fill: parent
-                        anchors.leftMargin: -18
-                        anchors.rightMargin: 24
-                        visible: menuEntry.selected
-                        rotation: -1
-                        color: "#ed426e"
-                        opacity: 0.96
+                        anchors.margins: plateInset
+                        color: menuEntry.selected ? "#f45186" : "#061a43"
+                        opacity: menuEntry.selected ? 0.98 : 0.72
+                        border.color: menuEntry.selected ? "#ffd1df" : "#42dff6"
+                        border.width: menuEntry.selected ? 2 : 1
+                        rotation: menuEntry.selected ? 1.1 : -1.8
+                        Behavior on plateInset { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                        Behavior on opacity { NumberAnimation { duration: 220 } }
                     }
+
+                    // Corte diagonal interior para romper la forma de botón rectangular.
                     Rectangle {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 11
-                        height: 34
-                        color: menuEntry.selected ? "#071b4a" : "#5beaff"
-                        rotation: 12
+                        x: parent.width * 0.76
+                        y: -5
+                        width: parent.width * 0.20
+                        height: parent.height * 1.12
+                        rotation: -8
+                        color: menuEntry.selected ? "#07152f" : "#13cde9"
+                        opacity: menuEntry.selected ? 0.18 : 0.12
                     }
+
+                    Rectangle {
+                        x: -13
+                        y: parent.height * 0.13
+                        width: menuEntry.selected ? 13 : 6
+                        height: parent.height * 0.72
+                        color: menuEntry.selected ? "#ffffff" : "#51eaff"
+                        rotation: 7
+                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                    }
+
                     Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 32
+                        x: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData
-                        color: menuEntry.selected ? "#071b4a" : (index % 2 === 0 ? "#f4fdff" : "#9bf2ff")
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.82 : parent.height * 0.67
+                        text: scene.sectionCodes[index]
+                        color: menuEntry.selected ? "#07152f" : "#63eaff"
+                        font.pixelSize: menuEntry.selected ? parent.height * 0.35 : parent.height * 0.27
                         font.bold: true
                         font.italic: true
-                        font.letterSpacing: menuEntry.selected ? 1 : 0
-                        rotation: -1
+                        Behavior on font.pixelSize { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
                     }
+
+                    Text {
+                        x: 92
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.toUpperCase()
+                        color: menuEntry.selected ? "#07152f" : (index % 2 === 0 ? "#f3fcff" : "#a5efff")
+                        font.pixelSize: menuEntry.selected ? parent.height * 0.61 : parent.height * 0.49
+                        font.bold: true
+                        font.italic: true
+                        font.letterSpacing: menuEntry.selected ? 2 : 1
+                        Behavior on font.pixelSize { NumberAnimation { duration: 230; easing.type: Easing.OutBack } }
+                        Behavior on color { ColorAnimation { duration: 180 } }
+                    }
+
                     Text {
                         anchors.right: parent.right
+                        anchors.rightMargin: 30
                         anchors.verticalCenter: parent.verticalCenter
-                        text: menuEntry.selected ? "▶" : "◆"
-                        color: menuEntry.selected ? "#071b4a" : "#63eaff"
-                        font.pixelSize: 22
+                        text: menuEntry.selected ? "▶  SELECT" : "◆"
+                        color: menuEntry.selected ? "#07152f" : "#58e8ff"
+                        font.pixelSize: menuEntry.selected ? 17 : 21
+                        font.bold: true
+                        font.letterSpacing: 2
                     }
+
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
@@ -289,53 +501,315 @@ Window {
             }
         }
 
-        // Vista de sección: mantiene el lenguaje visual, no abre otra ventana.
+        // Pantalla de sección con una entrada visual más marcada.
         Item {
-            visible: scene.currentPage !== ""
-            x: parent.width * 0.35
+            id: sectionPage
+            visible: scene.currentPage !== "" && scene.currentPage !== "Aplicación"
+            opacity: visible ? 1 : 0
+            x: parent.width * 0.33
             y: parent.height * 0.43
-            width: parent.width * 0.57
-            height: parent.height * 0.4
+            width: parent.width * 0.60
+            height: parent.height * 0.40
+            Behavior on opacity { NumberAnimation { duration: 220 } }
 
+            Rectangle {
+                x: 0; y: 0
+                width: parent.width * 0.012
+                height: parent.height * 0.78
+                color: "#f45186"
+                rotation: 4
+            }
             Text {
+                x: 42
                 text: "◆   " + scene.currentPage.toUpperCase()
                 color: "#ffffff"
-                font.pixelSize: parent.height * 0.12
+                font.pixelSize: parent.height * 0.15
                 font.bold: true
                 font.italic: true
-            }
-            Text {
-                y: parent.height * 0.22
-                width: parent.width * 0.8
-                text: "SECCIÓN EN CONSTRUCCIÓN"
-                color: "#ff7193"
-                font.pixelSize: parent.height * 0.065
-                font.bold: true
-                font.letterSpacing: 3
-            }
-            Text {
-                y: parent.height * 0.42
-                text: "ESC  VOLVER AL MENÚ"
-                color: "#a4f5ff"
-                font.pixelSize: parent.height * 0.045
                 font.letterSpacing: 2
+            }
+            Text {
+                x: 46
+                y: parent.height * 0.25
+                width: parent.width * 0.82
+                text: "SECCIÓN EN CONSTRUCCIÓN"
+                color: "#ff82aa"
+                font.pixelSize: parent.height * 0.075
+                font.bold: true
+                font.letterSpacing: 4
+            }
+            Text {
+                x: 46
+                y: parent.height * 0.48
+                text: "ESC   VOLVER AL MENÚ"
+                color: "#a4f5ff"
+                font.pixelSize: parent.height * 0.05
+                font.letterSpacing: 3
             }
         }
 
-        // Caja de estado deliberadamente pequeña, como HUD de juego.
+
+        // Aplicación: catálogo real de archivos .desktop, búsqueda y vista previa.
+        Item {
+            id: applicationPage
+            visible: scene.currentPage === "Aplicación"
+            x: parent.width * 0.315
+            y: parent.height * 0.405
+            width: parent.width * 0.63
+            height: parent.height * 0.49
+
+            Rectangle {
+                id: appListPanel
+                width: parent.width * 0.535
+                height: parent.height
+                color: "#04142f"
+                opacity: 0.95
+                border.color: "#4ce7ff"
+                border.width: 2
+                rotation: -0.35
+
+                Rectangle { width: parent.width * 0.34; height: 5; color: "#f45186" }
+                Text {
+                    x: 22; y: 18
+                    text: "APPLICATION DATABASE"
+                    color: "#68eaff"; font.pixelSize: 15; font.bold: true; font.letterSpacing: 3
+                }
+
+                Rectangle {
+                    x: 20; y: 48
+                    width: parent.width - 40; height: 48
+                    color: "#071f49"; border.color: "#54e6ff"; border.width: 1
+                    Text {
+                        anchors.left: parent.left; anchors.leftMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "⌕"; color: "#ff76a3"; font.pixelSize: 27; font.bold: true
+                    }
+                    TextInput {
+                        id: appSearch
+                        anchors.left: parent.left; anchors.leftMargin: 48
+                        anchors.right: parent.right; anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 36
+                        color: "#ffffff"; selectionColor: "#f45186"
+                        selectedTextColor: "#06142f"; font.pixelSize: 17; font.bold: true
+                        clip: true; focus: applicationPage.visible
+                        text: scene.appSearchText
+                        onTextChanged: {
+                            if (scene.appSearchText !== text) {
+                                scene.appSearchText = text
+                                scene.refreshApplications()
+                            }
+                        }
+                        Text {
+                            anchors.fill: parent; verticalAlignment: Text.AlignVCenter
+                            text: "BUSCAR APLICACIÓN..."
+                            color: "#6d91b9"; font: appSearch.font
+                            visible: !appSearch.text
+                        }
+                        Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Down) {
+                                scene.selectApplication(Math.min(scene.selectedAppIndex + 1,
+                                                                  scene.filteredApplications.length - 1))
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Up) {
+                                scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                scene.launchSelectedApplication()
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Escape) {
+                                if (appSearch.text.length > 0) {
+                                    appSearch.text = ""
+                                    appSearch.forceActiveFocus()
+                                } else {
+                                    scene.currentPage = ""
+                                }
+                                event.accepted = true
+                            }
+                        }
+                    }
+                }
+
+                Flickable {
+                    x: 20; y: 108
+                    width: parent.width - 40; height: 35
+                    clip: true; contentWidth: categoryRow.width; contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    Row {
+                        id: categoryRow
+                        spacing: 8
+                        Repeater {
+                            model: scene.appCategories
+                            delegate: Rectangle {
+                                width: categoryLabel.implicitWidth + 22; height: 29
+                                color: scene.appCategory === modelData ? "#f45186" : "#0b2c58"
+                                border.color: scene.appCategory === modelData ? "#ffd1df" : "#267ca8"
+                                border.width: 1
+                                Text {
+                                    id: categoryLabel; anchors.centerIn: parent
+                                    text: modelData.toUpperCase()
+                                    color: scene.appCategory === modelData ? "#06142f" : "#a9efff"
+                                    font.pixelSize: 11; font.bold: true; font.letterSpacing: 1
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        scene.appCategory = modelData
+                                        scene.refreshApplications()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ListView {
+                    id: applicationList
+                    x: 20; y: 153
+                    width: parent.width - 40; height: parent.height - 181
+                    clip: true; spacing: 5
+                    model: scene.filteredApplications
+                    currentIndex: scene.selectedAppIndex
+                    onCurrentIndexChanged: {
+                        if (currentIndex >= 0)
+                            positionViewAtIndex(currentIndex, ListView.Contain)
+                    }
+                    boundsBehavior: Flickable.StopAtBounds
+                    delegate: Rectangle {
+                        width: applicationList.width; height: 53
+                        color: index === scene.selectedAppIndex ? "#e94d83" : "#08234c"
+                        opacity: index === scene.selectedAppIndex ? 1 : 0.83
+                        border.color: index === scene.selectedAppIndex ? "#ffd2e0" : "#164d78"
+                        border.width: index === scene.selectedAppIndex ? 2 : 1
+                        Text {
+                            x: 13; anchors.verticalCenter: parent.verticalCenter
+                            text: index < 9 ? "0" + (index + 1) : String(index + 1)
+                            color: index === scene.selectedAppIndex ? "#06142f" : "#61e8ff"
+                            font.pixelSize: 15; font.bold: true
+                        }
+                        Text {
+                            x: 53; anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 70; text: modelData.name
+                            color: index === scene.selectedAppIndex ? "#06142f" : "#f1fbff"
+                            font.pixelSize: 17; font.bold: true
+                            font.italic: index === scene.selectedAppIndex
+                            elide: Text.ElideRight
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                scene.selectApplication(index)
+                                appSearch.forceActiveFocus()
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.left: parent.left; anchors.leftMargin: 22
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 9
+                    text: scene.filteredApplications.length + " / " + appCatalog.applications.length + " APPLICATIONS"
+                    color: "#72eaff"; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2
+                }
+            }
+
+            Rectangle {
+                id: appPreviewPanel
+                x: parent.width * 0.56
+                width: parent.width * 0.44; height: parent.height
+                color: "#06132e"; opacity: 0.96
+                border.color: "#f45186"; border.width: 2
+                rotation: 0.45
+
+                Rectangle {
+                    anchors.right: parent.right; anchors.top: parent.top
+                    width: parent.width * 0.30; height: 5; color: "#51eaff"
+                }
+                Text {
+                    x: 24; y: 20
+                    text: "SELECTED APPLICATION"
+                    color: "#ff78a4"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 3
+                }
+                Rectangle {
+                    x: 24; y: 62; width: 132; height: 132
+                    color: "#0b2b58"; border.color: "#5beaff"; border.width: 2
+                    Image {
+                        anchors.fill: parent; anchors.margins: 12
+                        source: scene.selectedApp ? scene.selectedApp.iconData : ""
+                        fillMode: Image.PreserveAspectFit
+                        visible: status === Image.Ready
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !scene.selectedApp || !scene.selectedApp.iconData
+                        text: scene.selectedApp ? scene.selectedApp.name.charAt(0).toUpperCase() : "?"
+                        color: "#ffffff"; font.pixelSize: 68; font.bold: true; font.italic: true
+                    }
+                }
+                Text {
+                    x: 24; y: 220; width: parent.width - 48
+                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : ""
+                    color: "#ffffff"; font.pixelSize: 25; font.bold: true; font.italic: true
+                    wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+                Text {
+                    x: 24; y: 292; width: parent.width - 48
+                    text: scene.selectedApp
+                          ? (scene.selectedApp.genericName || scene.selectedApp.category)
+                          : "SELECCIONA UNA APLICACIÓN"
+                    color: "#63eaff"; font.pixelSize: 15; font.bold: true
+                    font.letterSpacing: 2; wrapMode: Text.Wrap
+                }
+                Rectangle {
+                    x: 24; y: 330; width: parent.width - 48; height: 1; color: "#287ca8"
+                }
+                Text {
+                    x: 24; y: 348; width: parent.width - 48; height: 70
+                    text: scene.selectedApp
+                          ? (scene.selectedApp.comment || "Sin descripción disponible.")
+                          : "El catálogo detecta aplicaciones instaladas desde sus archivos .desktop."
+                    color: "#c2e9f3"; font.pixelSize: 15
+                    wrapMode: Text.WordWrap; elide: Text.ElideRight
+                }
+                Text {
+                    x: 24; y: 430
+                    text: scene.selectedApp
+                          ? "CATEGORÍA  //  " + scene.selectedApp.category.toUpperCase()
+                          : "CATEGORÍA  //  —"
+                    color: "#ff80a7"; font.pixelSize: 12; font.bold: true; font.letterSpacing: 2
+                }
+                Text {
+                    x: 24; y: 456; width: parent.width - 48
+                    text: scene.appLaunchStatus ||
+                          (scene.selectedApp ? "ENTER  //  EJECUTAR APLICACIÓN" : "")
+                    color: "#77edff"; font.pixelSize: 12; font.bold: true
+                    font.letterSpacing: 1; elide: Text.ElideRight
+                }
+            }
+        }
+
+        // HUD angular inferior derecho.
         Rectangle {
+            visible: scene.currentPage !== "Aplicación"
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: parent.width * 0.035
+            anchors.rightMargin: parent.width * 0.045
             anchors.bottomMargin: parent.height * 0.075
-            width: parent.width * 0.19
-            height: parent.height * 0.13
-            color: "#061a3b"
-            opacity: 0.76
+            width: parent.width * 0.22
+            height: parent.height * 0.145
+            color: "#04132f"
+            opacity: 0.88
             rotation: -2
-            border.color: "#4edcf5"
-            border.width: 1
+            border.color: "#54e6ff"
+            border.width: 2
 
+            Rectangle {
+                x: -8; y: -7
+                width: parent.width * 0.48
+                height: 5
+                color: "#f45186"
+                rotation: -2
+            }
             Column {
                 anchors.fill: parent
                 anchors.margins: 18
@@ -343,29 +817,32 @@ Window {
                 Text {
                     text: "TARTARUS  //  TERMINAL"
                     color: "#65e5ff"
-                    font.pixelSize: parent.parent.height * 0.16
+                    font.pixelSize: parent.parent.height * 0.15
+                    font.bold: true
                     font.letterSpacing: 3
                 }
                 Text {
                     text: "La noche todavía no termina."
                     color: "white"
-                    font.pixelSize: parent.parent.height * 0.18
+                    font.pixelSize: parent.parent.height * 0.17
                 }
                 Text {
                     text: "PERSONA SHELL  •  0.0.2"
-                    color: "#8abbd8"
+                    color: "#ff80a7"
                     font.pixelSize: parent.parent.height * 0.12
+                    font.letterSpacing: 2
                 }
             }
         }
 
         Text {
-            x: parent.width * 0.035
+            x: parent.width * 0.045
             anchors.bottom: parent.bottom
             anchors.bottomMargin: parent.height * 0.045
-            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   SELECCIONAR       ESC   SALIR" : "ESC   VOLVER"
-            color: "#85eaff"
-            font.pixelSize: Math.max(10, parent.height * 0.014)
+            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "↑  ↓   NAVEGAR       ENTER   EJECUTAR       ESC   VOLVER" : "ESC   VOLVER AL MENÚ")
+            color: "#91efff"
+            font.pixelSize: Math.max(11, parent.height * 0.015)
+            font.bold: true
             font.letterSpacing: 2
         }
 
