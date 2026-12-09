@@ -1,4 +1,4 @@
-# Persona Shell — Alpha 0.0.2 (visual rebuild)
+# Persona Shell — Alpha 0.0.2 (application prototype)
 
 Este paquete reemplaza el prototipo visual anterior. Es una base de interfaz Qt 6/QML,
 de pantalla completa y navegable con teclado. No modifica Niri ni su configuración.
