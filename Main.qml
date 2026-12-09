@@ -298,8 +298,9 @@ Window {
                     property real driftRotation: 0
                     property real baseOffsetX: [-4, 10, -7, 12, -3][index]
                     property real baseTilt: [-1.4, 1.1, -0.8, 1.3, -1.0][index]
-                    property real selectionShift: selected ? 0 : 18
-                    property real restingTilt: selected ? -1.6 : baseTilt
+                    property real selectionShift: selected ? -8 : 18
+                    property real selectionScale: selected ? 1.045 : 1.0
+                    property real restingTilt: selected ? -3.0 : baseTilt
                     x: selectionShift + baseOffsetX + driftX
                     y: index * (menu.height * 0.17) + driftY
                     width: selected ? menu.width * 0.96 : menu.width * 0.88
@@ -307,7 +308,14 @@ Window {
                     z: selected ? 10 : 2
                     rotation: restingTilt + driftRotation
                     transformOrigin: Item.Center
+                    transform: Scale {
+                        origin.x: menuEntry.width / 2
+                        origin.y: menuEntry.height / 2
+                        xScale: menuEntry.selectionScale
+                        yScale: menuEntry.selectionScale
+                    }
 
+                    Behavior on selectionScale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
                     Behavior on selectionShift { NumberAnimation { duration: 280; easing.type: Easing.OutBack } }
                     Behavior on restingTilt { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                     Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
