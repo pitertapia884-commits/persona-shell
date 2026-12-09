@@ -296,14 +296,14 @@ Window {
                     property real driftX: 0
                     property real driftY: 0
                     property real driftRotation: 0
-                    property real baseOffsetX: [0, 17, -12, 23, -8][index]
-                    property real baseTilt: [-3.6, 2.4, -1.8, 3.8, -2.7][index]
-                    property real selectionShift: selected ? 0 : 30
-                    property real restingTilt: selected ? -3.2 : baseTilt
+                    property real baseOffsetX: [-4, 10, -7, 12, -3][index]
+                    property real baseTilt: [-1.4, 1.1, -0.8, 1.3, -1.0][index]
+                    property real selectionShift: selected ? 0 : 18
+                    property real restingTilt: selected ? -1.6 : baseTilt
                     x: selectionShift + baseOffsetX + driftX
-                    y: index * (menu.height * 0.192) + driftY
-                    width: selected ? menu.width * 0.98 : menu.width * 0.82
-                    height: menu.height * 0.175
+                    y: index * (menu.height * 0.195) + driftY
+                    width: selected ? menu.width * 0.96 : menu.width * 0.88
+                    height: menu.height * 0.145
                     z: selected ? 10 : 2
                     rotation: restingTilt + driftRotation
                     transformOrigin: Item.Center
@@ -316,22 +316,22 @@ Window {
                     SequentialAnimation on driftX {
                         running: !scene.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? -6 : 8; duration: 1050 + index * 190; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? 9 : -7; duration: 780 + index * 230; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? -2.5 : 2.5; duration: 1050 + index * 190; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? 3 : -2.5; duration: 780 + index * 230; easing.type: Easing.InOutQuad }
                         NumberAnimation { to: 0; duration: 1250 + index * 110; easing.type: Easing.OutCubic }
                     }
                     SequentialAnimation on driftY {
                         running: !scene.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: index % 2 === 0 ? 7 : -5; duration: 1180 + index * 150; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: index % 2 === 0 ? -4 : 8; duration: 840 + index * 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1180 + index * 150; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -1 : 1.3; duration: 840 + index * 210; easing.type: Easing.InOutQuad }
                         NumberAnimation { to: 0; duration: 1370 + index * 90; easing.type: Easing.OutCubic }
                     }
                     SequentialAnimation on driftRotation {
                         running: !scene.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: index % 2 === 0 ? 0.85 : -0.65; duration: 1450 + index * 170; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: index % 2 === 0 ? -0.55 : 0.9; duration: 920 + index * 190; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: index % 2 === 0 ? 0.28 : -0.24; duration: 1450 + index * 170; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -0.22 : 0.3; duration: 920 + index * 190; easing.type: Easing.InOutQuad }
                         NumberAnimation { to: 0; duration: 1510 + index * 130; easing.type: Easing.OutCubic }
                     }
 
