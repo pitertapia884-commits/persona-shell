@@ -301,9 +301,9 @@ Window {
                     property real selectionShift: selected ? 0 : 18
                     property real restingTilt: selected ? -1.6 : baseTilt
                     x: selectionShift + baseOffsetX + driftX
-                    y: index * (menu.height * 0.195) + driftY
+                    y: index * (menu.height * 0.17) + driftY
                     width: selected ? menu.width * 0.96 : menu.width * 0.88
-                    height: menu.height * 0.145
+                    height: menu.height * 0.15
                     z: selected ? 10 : 2
                     rotation: restingTilt + driftRotation
                     transformOrigin: Item.Center
