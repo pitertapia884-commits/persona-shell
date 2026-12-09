@@ -1,0 +1,7 @@
+/Makefile
+/persona-shell
+*.o
+/qrc_qml.cpp
+/.qmake.stash
+*.user
+*.user.*
