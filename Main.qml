@@ -548,6 +548,242 @@ Window {
             }
         }
 
+
+        // Aplicación: catálogo real de archivos .desktop, búsqueda y vista previa.
+        Item {
+            id: applicationPage
+            visible: scene.currentPage === "Aplicación"
+            x: parent.width * 0.315
+            y: parent.height * 0.405
+            width: parent.width * 0.63
+            height: parent.height * 0.49
+
+            Rectangle {
+                id: appListPanel
+                width: parent.width * 0.535
+                height: parent.height
+                color: "#04142f"
+                opacity: 0.95
+                border.color: "#4ce7ff"
+                border.width: 2
+                rotation: -0.35
+
+                Rectangle { width: parent.width * 0.34; height: 5; color: "#f45186" }
+                Text {
+                    x: 22; y: 18
+                    text: "APPLICATION DATABASE"
+                    color: "#68eaff"; font.pixelSize: 15; font.bold: true; font.letterSpacing: 3
+                }
+
+                Rectangle {
+                    x: 20; y: 48
+                    width: parent.width - 40; height: 48
+                    color: "#071f49"; border.color: "#54e6ff"; border.width: 1
+                    Text {
+                        anchors.left: parent.left; anchors.leftMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "⌕"; color: "#ff76a3"; font.pixelSize: 27; font.bold: true
+                    }
+                    TextInput {
+                        id: appSearch
+                        anchors.left: parent.left; anchors.leftMargin: 48
+                        anchors.right: parent.right; anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 36
+                        color: "#ffffff"; selectionColor: "#f45186"
+                        selectedTextColor: "#06142f"; font.pixelSize: 17; font.bold: true
+                        clip: true; focus: applicationPage.visible
+                        text: scene.appSearchText
+                        onTextChanged: {
+                            if (scene.appSearchText !== text) {
+                                scene.appSearchText = text
+                                scene.refreshApplications()
+                            }
+                        }
+                        Text {
+                            anchors.fill: parent; verticalAlignment: Text.AlignVCenter
+                            text: "BUSCAR APLICACIÓN..."
+                            color: "#6d91b9"; font: appSearch.font
+                            visible: !appSearch.text && !appSearch.activeFocus
+                        }
+                        Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Down) {
+                                scene.selectApplication(Math.min(scene.selectedAppIndex + 1,
+                                                                  scene.filteredApplications.length - 1))
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Up) {
+                                scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                scene.launchSelectedApplication()
+                                event.accepted = true
+                            } else if (event.key === Qt.Key_Escape) {
+                                if (appSearch.text.length > 0) {
+                                    appSearch.text = ""
+                                    appSearch.forceActiveFocus()
+                                } else {
+                                    scene.currentPage = ""
+                                }
+                                event.accepted = true
+                            }
+                        }
+                    }
+                }
+
+                Flickable {
+                    x: 20; y: 108
+                    width: parent.width - 40; height: 35
+                    clip: true; contentWidth: categoryRow.width; contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    Row {
+                        id: categoryRow
+                        spacing: 8
+                        Repeater {
+                            model: scene.appCategories
+                            delegate: Rectangle {
+                                width: categoryLabel.implicitWidth + 22; height: 29
+                                color: scene.appCategory === modelData ? "#f45186" : "#0b2c58"
+                                border.color: scene.appCategory === modelData ? "#ffd1df" : "#267ca8"
+                                border.width: 1
+                                Text {
+                                    id: categoryLabel; anchors.centerIn: parent
+                                    text: modelData.toUpperCase()
+                                    color: scene.appCategory === modelData ? "#06142f" : "#a9efff"
+                                    font.pixelSize: 11; font.bold: true; font.letterSpacing: 1
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        scene.appCategory = modelData
+                                        scene.refreshApplications()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ListView {
+                    id: applicationList
+                    x: 20; y: 153
+                    width: parent.width - 40; height: parent.height - 181
+                    clip: true; spacing: 5
+                    model: scene.filteredApplications
+                    currentIndex: scene.selectedAppIndex
+                    boundsBehavior: Flickable.StopAtBounds
+                    delegate: Rectangle {
+                        width: applicationList.width; height: 53
+                        color: index === scene.selectedAppIndex ? "#e94d83" : "#08234c"
+                        opacity: index === scene.selectedAppIndex ? 1 : 0.83
+                        border.color: index === scene.selectedAppIndex ? "#ffd2e0" : "#164d78"
+                        border.width: index === scene.selectedAppIndex ? 2 : 1
+                        Text {
+                            x: 13; anchors.verticalCenter: parent.verticalCenter
+                            text: index < 9 ? "0" + (index + 1) : String(index + 1)
+                            color: index === scene.selectedAppIndex ? "#06142f" : "#61e8ff"
+                            font.pixelSize: 15; font.bold: true
+                        }
+                        Text {
+                            x: 53; anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 70; text: modelData.name
+                            color: index === scene.selectedAppIndex ? "#06142f" : "#f1fbff"
+                            font.pixelSize: 17; font.bold: true
+                            font.italic: index === scene.selectedAppIndex
+                            elide: Text.ElideRight
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                scene.selectApplication(index)
+                                appSearch.forceActiveFocus()
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.left: parent.left; anchors.leftMargin: 22
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 9
+                    text: scene.filteredApplications.length + " / " + appCatalog.applications.length + " APPLICATIONS"
+                    color: "#72eaff"; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2
+                }
+            }
+
+            Rectangle {
+                id: appPreviewPanel
+                x: parent.width * 0.56
+                width: parent.width * 0.44; height: parent.height
+                color: "#06132e"; opacity: 0.96
+                border.color: "#f45186"; border.width: 2
+                rotation: 0.45
+
+                Rectangle {
+                    anchors.right: parent.right; anchors.top: parent.top
+                    width: parent.width * 0.30; height: 5; color: "#51eaff"
+                }
+                Text {
+                    x: 24; y: 20
+                    text: "SELECTED APPLICATION"
+                    color: "#ff78a4"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 3
+                }
+                Rectangle {
+                    x: 24; y: 62; width: 132; height: 132
+                    color: "#0b2b58"; border.color: "#5beaff"; border.width: 2
+                    Image {
+                        anchors.fill: parent; anchors.margins: 12
+                        source: scene.selectedApp ? scene.selectedApp.iconData : ""
+                        fillMode: Image.PreserveAspectFit
+                        visible: status === Image.Ready
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: !scene.selectedApp || !scene.selectedApp.iconData
+                        text: scene.selectedApp ? scene.selectedApp.name.charAt(0).toUpperCase() : "?"
+                        color: "#ffffff"; font.pixelSize: 68; font.bold: true; font.italic: true
+                    }
+                }
+                Text {
+                    x: 24; y: 220; width: parent.width - 48
+                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : "NO APPLICATION SELECTED"
+                    color: "#ffffff"; font.pixelSize: 25; font.bold: true; font.italic: true
+                    wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+                Text {
+                    x: 24; y: 292; width: parent.width - 48
+                    text: scene.selectedApp
+                          ? (scene.selectedApp.genericName || scene.selectedApp.category)
+                          : "SELECCIONA UNA APLICACIÓN"
+                    color: "#63eaff"; font.pixelSize: 15; font.bold: true
+                    font.letterSpacing: 2; wrapMode: Text.Wrap
+                }
+                Rectangle {
+                    x: 24; y: 330; width: parent.width - 48; height: 1; color: "#287ca8"
+                }
+                Text {
+                    x: 24; y: 348; width: parent.width - 48; height: 70
+                    text: scene.selectedApp
+                          ? (scene.selectedApp.comment || "Sin descripción disponible.")
+                          : "El catálogo detecta aplicaciones instaladas desde sus archivos .desktop."
+                    color: "#c2e9f3"; font.pixelSize: 15
+                    wrapMode: Text.WordWrap; elide: Text.ElideRight
+                }
+                Text {
+                    x: 24; y: 430
+                    text: scene.selectedApp
+                          ? "CATEGORÍA  //  " + scene.selectedApp.category.toUpperCase()
+                          : "CATEGORÍA  //  —"
+                    color: "#ff80a7"; font.pixelSize: 12; font.bold: true; font.letterSpacing: 2
+                }
+                Text {
+                    x: 24; y: 456; width: parent.width - 48
+                    text: scene.appLaunchStatus ||
+                          (scene.selectedApp ? "ENTER  //  EJECUTAR APLICACIÓN" : "SIN RESULTADOS")
+                    color: "#77edff"; font.pixelSize: 12; font.bold: true
+                    font.letterSpacing: 1; elide: Text.ElideRight
+                }
+            }
+        }
+
         // HUD angular inferior derecho.
         Rectangle {
             anchors.right: parent.right
