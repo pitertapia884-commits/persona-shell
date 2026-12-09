@@ -21,6 +21,84 @@ Window {
         property string currentPage: ""
         property real motion: 0
         property bool reducedMotion: false
+        property string appSearchText: ""
+        property string appCategory: "Todas"
+        property int selectedAppIndex: -1
+        property var filteredApplications: []
+        property var appCategories: ["Todas"]
+        property var selectedApp: null
+        property string appLaunchStatus: ""
+
+        function normalizeSearch(value) {
+            return String(value).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        }
+
+        function refreshApplications() {
+            var allApps = appCatalog.applications
+            var categories = ["Todas"]
+            for (var i = 0; i < allApps.length; ++i) {
+                var category = allApps[i].category || "Other"
+                if (categories.indexOf(category) === -1)
+                    categories.push(category)
+            }
+            categories.sort()
+            categories.splice(categories.indexOf("Todas"), 1)
+            categories.unshift("Todas")
+            appCategories = categories
+
+            if (categories.indexOf(appCategory) === -1)
+                appCategory = "Todas"
+
+            var needle = normalizeSearch(appSearchText.trim())
+            var results = []
+            for (var j = 0; j < allApps.length; ++j) {
+                var app = allApps[j]
+                var categoryMatch = appCategory === "Todas" || app.category === appCategory
+                var searchable = normalizeSearch(app.name + " " + app.genericName + " " + app.comment)
+                if (categoryMatch && (!needle || searchable.indexOf(needle) !== -1))
+                    results.push(app)
+            }
+
+            filteredApplications = results
+            selectedAppIndex = results.length > 0 ? 0 : -1
+            selectedApp = results.length > 0 ? results[0] : null
+            appLaunchStatus = ""
+        }
+
+        function selectApplication(index) {
+            if (index < 0 || index >= filteredApplications.length)
+                return
+            selectedAppIndex = index
+            selectedApp = filteredApplications[index]
+            appLaunchStatus = ""
+        }
+
+        function launchSelectedApplication() {
+            if (!selectedApp)
+                return
+            var allApps = appCatalog.applications
+            for (var i = 0; i < allApps.length; ++i) {
+                if (allApps[i].desktopId === selectedApp.desktopId) {
+                    appLaunchStatus = appCatalog.launch(i)
+                        ? "INICIANDO APLICACIÓN..."
+                        : "NO SE PUDO INICIAR"
+                    return
+                }
+            }
+            appLaunchStatus = "APLICACIÓN NO DISPONIBLE"
+        }
+
+        onCurrentPageChanged: {
+            if (currentPage === "Aplicación")
+                refreshApplications()
+        }
+
+        Connections {
+            target: appCatalog
+            function onApplicationsChanged() {
+                scene.refreshApplications()
+            }
+        }
 
         Timer {
             interval: 48
@@ -426,7 +504,7 @@ Window {
         // Pantalla de sección con una entrada visual más marcada.
         Item {
             id: sectionPage
-            visible: scene.currentPage !== ""
+            visible: scene.currentPage !== "" && scene.currentPage !== "Aplicación"
             opacity: visible ? 1 : 0
             x: parent.width * 0.33
             y: parent.height * 0.43
