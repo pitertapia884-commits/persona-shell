@@ -293,28 +293,70 @@ Window {
                 delegate: Item {
                     id: menuEntry
                     property bool selected: index === scene.selectedIndex
-                    x: selected ? 0 : 30
-                    y: index * (menu.height * 0.192)
+                    property real driftX: 0
+                    property real driftY: 0
+                    property real driftRotation: 0
+                    property real baseOffsetX: [0, 17, -12, 23, -8][index]
+                    property real baseTilt: [-3.6, 2.4, -1.8, 3.8, -2.7][index]
+                    property real selectionShift: selected ? 0 : 30
+                    property real restingTilt: selected ? -3.2 : baseTilt
+                    x: selectionShift + baseOffsetX + driftX
+                    y: index * (menu.height * 0.192) + driftY
                     width: selected ? menu.width * 0.98 : menu.width * 0.82
                     height: menu.height * 0.175
                     z: selected ? 10 : 2
-                    rotation: selected ? -2.2 : -1.0
+                    rotation: restingTilt + driftRotation
                     transformOrigin: Item.Center
 
-                    Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
+                    Behavior on selectionShift { NumberAnimation { duration: 280; easing.type: Easing.OutBack } }
+                    Behavior on restingTilt { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
                     Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                    Behavior on rotation { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+
+                    // Deriva desigual y lenta: cada placa tiene su propio ritmo.
+                    SequentialAnimation on driftX {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? -6 : 8; duration: 1050 + index * 190; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? 9 : -7; duration: 780 + index * 230; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1250 + index * 110; easing.type: Easing.OutCubic }
+                    }
+                    SequentialAnimation on driftY {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: index % 2 === 0 ? 7 : -5; duration: 1180 + index * 150; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -4 : 8; duration: 840 + index * 210; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1370 + index * 90; easing.type: Easing.OutCubic }
+                    }
+                    SequentialAnimation on driftRotation {
+                        running: !scene.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: index % 2 === 0 ? 0.85 : -0.65; duration: 1450 + index * 170; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: index % 2 === 0 ? -0.55 : 0.9; duration: 920 + index * 190; easing.type: Easing.InOutQuad }
+                        NumberAnimation { to: 0; duration: 1510 + index * 130; easing.type: Easing.OutCubic }
+                    }
 
                     Rectangle {
+                        property real plateInset: menuEntry.selected ? 0 : 5
                         anchors.fill: parent
-                        anchors.margins: menuEntry.selected ? 0 : 5
+                        anchors.margins: plateInset
                         color: menuEntry.selected ? "#f45186" : "#061a43"
                         opacity: menuEntry.selected ? 0.98 : 0.72
                         border.color: menuEntry.selected ? "#ffd1df" : "#42dff6"
                         border.width: menuEntry.selected ? 2 : 1
-                        rotation: menuEntry.selected ? 0 : -0.8
-                        Behavior on anchors.margins { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+                        rotation: menuEntry.selected ? 1.1 : -1.8
+                        Behavior on plateInset { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
                         Behavior on opacity { NumberAnimation { duration: 220 } }
+                    }
+
+                    // Corte diagonal interior para romper la forma de botón rectangular.
+                    Rectangle {
+                        x: parent.width * 0.76
+                        y: -5
+                        width: parent.width * 0.20
+                        height: parent.height * 1.12
+                        rotation: -8
+                        color: menuEntry.selected ? "#07152f" : "#13cde9"
+                        opacity: menuEntry.selected ? 0.18 : 0.12
                     }
 
                     Rectangle {
