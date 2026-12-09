@@ -89,43 +89,46 @@ Window {
                 var c = getContext("2d")
                 c.clearRect(0, 0, width, height)
 
-                c.fillStyle = "#f7fbff"
+                // Fragmentos geométricos pequeños: acompañan la composición sin dominarla.
+                c.fillStyle = "rgba(4, 215, 239, 0.72)"
                 c.beginPath()
-                c.moveTo(0, height * 0.06)
-                c.lineTo(width * 0.54, height * 0.12)
-                c.lineTo(width * 0.79, height * 0.36)
-                c.lineTo(width * 0.62, height * 0.52)
-                c.lineTo(width * 0.78, height * 0.68)
-                c.lineTo(width * 0.34, height * 0.88)
-                c.lineTo(0, height * 0.78)
+                c.moveTo(width * 0.08, height * 0.13)
+                c.lineTo(width * 0.30, height * 0.18)
+                c.lineTo(width * 0.18, height * 0.27)
                 c.closePath()
                 c.fill()
 
-                c.fillStyle = "#07162e"
+                c.fillStyle = "rgba(7, 22, 46, 0.88)"
                 c.beginPath()
-                c.moveTo(0, height * 0.22)
-                c.lineTo(width * 0.31, height * 0.31)
-                c.lineTo(width * 0.16, height * 0.43)
-                c.lineTo(0, height * 0.39)
+                c.moveTo(0, height * 0.34)
+                c.lineTo(width * 0.24, height * 0.39)
+                c.lineTo(width * 0.10, height * 0.49)
+                c.lineTo(0, height * 0.46)
                 c.closePath()
                 c.fill()
 
-                c.fillStyle = "#04d7ef"
+                c.fillStyle = "rgba(4, 215, 239, 0.34)"
                 c.beginPath()
-                c.moveTo(width * 0.58, height * 0.02)
-                c.lineTo(width * 0.72, height * 0.14)
-                c.lineTo(width * 0.63, height * 0.29)
-                c.lineTo(width * 0.53, height * 0.17)
+                c.moveTo(width * 0.03, height * 0.63)
+                c.lineTo(width * 0.20, height * 0.68)
+                c.lineTo(width * 0.12, height * 0.76)
                 c.closePath()
                 c.fill()
 
                 c.fillStyle = "#ec4774"
                 c.beginPath()
-                c.moveTo(width * 0.09, height * 0.69)
-                c.lineTo(width * 0.17, height * 0.73)
-                c.lineTo(width * 0.11, height * 0.82)
+                c.moveTo(width * 0.22, height * 0.82)
+                c.lineTo(width * 0.30, height * 0.86)
+                c.lineTo(width * 0.18, height * 0.91)
                 c.closePath()
                 c.fill()
+
+                c.strokeStyle = "rgba(190, 248, 255, 0.58)"
+                c.lineWidth = 3
+                c.beginPath()
+                c.moveTo(width * 0.04, height * 0.56)
+                c.lineTo(width * 0.28, height * 0.60)
+                c.stroke()
             }
         }
 
@@ -231,6 +234,44 @@ Window {
             width: parent.width * 0.53
             height: parent.height * 0.49
 
+            // Un único selector se desplaza entre opciones en vez de aparecer instantáneamente.
+            Rectangle {
+                id: selectionPlate
+                x: 0
+                y: scene.selectedIndex * (menu.height * 0.178)
+                width: menu.width * 0.91
+                height: menu.height * 0.17
+                rotation: -1
+                color: "#ed426e"
+                opacity: 0.96
+                z: 0
+
+                Behavior on y {
+                    NumberAnimation {
+                        duration: 260
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 5
+                    color: "#fff4f7"
+                    opacity: 0.9
+                }
+
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    width: parent.width * 0.16
+                    height: 3
+                    color: "#ffd8e3"
+                    opacity: 0.8
+                }
+            }
+
             Repeater {
                 model: scene.shellSections
                 delegate: Item {
@@ -242,15 +283,6 @@ Window {
                     height: menu.height * 0.17
                     rotation: -7 + index * 0.35
 
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.leftMargin: -18
-                        anchors.rightMargin: 24
-                        visible: menuEntry.selected
-                        rotation: -1
-                        color: "#ed426e"
-                        opacity: 0.96
-                    }
                     Rectangle {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
@@ -265,10 +297,17 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
                         color: menuEntry.selected ? "#071b4a" : (index % 2 === 0 ? "#f4fdff" : "#9bf2ff")
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.82 : parent.height * 0.67
+                        font.pixelSize: parent.height * 0.76
                         font.bold: true
                         font.italic: true
                         font.letterSpacing: menuEntry.selected ? 1 : 0
+                        scale: menuEntry.selected ? 1.0 : 0.88
+                        Behavior on scale {
+                            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on color {
+                            ColorAnimation { duration: 180 }
+                        }
                         rotation: -1
                     }
                     Text {
