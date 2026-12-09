@@ -4,5 +4,8 @@ CONFIG -= app_bundle
 TEMPLATE = app
 TARGET = persona-shell
 
-SOURCES += main.cpp
+SOURCES += main.cpp \\
+           ApplicationCatalog.cpp
+
+HEADERS += ApplicationCatalog.h
 RESOURCES += qml.qrc
