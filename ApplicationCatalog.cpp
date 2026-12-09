@@ -1,10 +1,12 @@
 #include "ApplicationCatalog.h"
 
+#include <algorithm>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QIcon>
 #include <QProcess>
+#include <QPixmap>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
