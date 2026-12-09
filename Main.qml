@@ -744,7 +744,7 @@ Window {
                 }
                 Text {
                     x: 24; y: 220; width: parent.width - 48
-                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : "NO APPLICATION SELECTED"
+                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : ""
                     color: "#ffffff"; font.pixelSize: 25; font.bold: true; font.italic: true
                     wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
                 }
@@ -777,7 +777,7 @@ Window {
                 Text {
                     x: 24; y: 456; width: parent.width - 48
                     text: scene.appLaunchStatus ||
-                          (scene.selectedApp ? "ENTER  //  EJECUTAR APLICACIÓN" : "SIN RESULTADOS")
+                          (scene.selectedApp ? "ENTER  //  EJECUTAR APLICACIÓN" : "")
                     color: "#77edff"; font.pixelSize: 12; font.bold: true
                     font.letterSpacing: 1; elide: Text.ElideRight
                 }
@@ -834,7 +834,7 @@ Window {
             x: parent.width * 0.045
             anchors.bottom: parent.bottom
             anchors.bottomMargin: parent.height * 0.045
-            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : "ESC   VOLVER AL MENÚ"
+            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "↑  ↓   NAVEGAR       ENTER   EJECUTAR       ESC   VOLVER" : "ESC   VOLVER AL MENÚ")
             color: "#91efff"
             font.pixelSize: Math.max(11, parent.height * 0.015)
             font.bold: true
