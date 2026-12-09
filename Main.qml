@@ -786,6 +786,7 @@ Window {
 
         // HUD angular inferior derecho.
         Rectangle {
+            visible: scene.currentPage !== "Aplicación"
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: parent.width * 0.045
