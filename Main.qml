@@ -234,44 +234,7 @@ Window {
             width: parent.width * 0.53
             height: parent.height * 0.49
 
-            // Un único selector se desplaza entre opciones en vez de aparecer instantáneamente.
-            Rectangle {
-                id: selectionPlate
-                x: 0
-                y: scene.selectedIndex * (menu.height * 0.178)
-                width: menu.width * 0.91
-                height: menu.height * 0.17
-                rotation: -1
-                color: "#ed426e"
-                opacity: 0.96
-                z: 0
-
-                Behavior on y {
-                    NumberAnimation {
-                        duration: 260
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: 5
-                    color: "#fff4f7"
-                    opacity: 0.9
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    width: parent.width * 0.16
-                    height: 3
-                    color: "#ffd8e3"
-                    opacity: 0.8
-                }
-            }
-
+            // La opción activa crece; no hay un recuadro que se desplace por el menú.
             Repeater {
                 model: scene.shellSections
                 delegate: Item {
@@ -282,6 +245,17 @@ Window {
                     width: menu.width * 0.91
                     height: menu.height * 0.17
                     rotation: -7 + index * 0.35
+                    transformOrigin: Item.Center
+                    scale: menuEntry.selected ? 1.12 : 1.0
+                    z: menuEntry.selected ? 2 : 1
+
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: 240
+                            easing.type: Easing.OutBack
+                            easing.overshoot: 1.15
+                        }
+                    }
 
                     Rectangle {
                         anchors.left: parent.left
@@ -301,10 +275,6 @@ Window {
                         font.bold: true
                         font.italic: true
                         font.letterSpacing: menuEntry.selected ? 1 : 0
-                        scale: menuEntry.selected ? 1.0 : 0.88
-                        Behavior on scale {
-                            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
-                        }
                         Behavior on color {
                             ColorAnimation { duration: 180 }
                         }
