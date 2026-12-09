@@ -604,7 +604,7 @@ Window {
                             anchors.fill: parent; verticalAlignment: Text.AlignVCenter
                             text: "BUSCAR APLICACIÓN..."
                             color: "#6d91b9"; font: appSearch.font
-                            visible: !appSearch.text && !appSearch.activeFocus
+                            visible: !appSearch.text
                         }
                         Keys.onPressed: function(event) {
                             if (event.key === Qt.Key_Down) {
@@ -670,6 +670,10 @@ Window {
                     clip: true; spacing: 5
                     model: scene.filteredApplications
                     currentIndex: scene.selectedAppIndex
+                    onCurrentIndexChanged: {
+                        if (currentIndex >= 0)
+                            positionViewAtIndex(currentIndex, ListView.Contain)
+                    }
                     boundsBehavior: Flickable.StopAtBounds
                     delegate: Rectangle {
                         width: applicationList.width; height: 53
