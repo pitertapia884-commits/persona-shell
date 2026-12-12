@@ -791,7 +791,7 @@ Window {
                     id: applicationList
                     x: 0; y: 96
                     width: parent.width - 8; height: parent.height - 101
-                    clip: true; spacing: 5
+                    clip: true; spacing: -1
                     model: scene.filteredApplications
                     currentIndex: scene.selectedAppIndex
                     onCurrentIndexChanged: {
@@ -802,111 +802,58 @@ Window {
                     delegate: Item {
                         id: appEntry
                         property bool selected: index === scene.selectedAppIndex
-                        property real driftX: 0
-                        property real driftY: 0
-                        property real driftRotation: 0
-                        property real baseOffsetX: [0, 8, -5, 7, -3, 5][index % 6]
-                        property real baseTilt: [-1.1, 0.8, -0.7, 1.0, -0.8, 0.6][index % 6]
-                        property real selectionShift: selected ? -5 : 9
-                        property real selectionScale: selected ? 1.035 : 1.0
-                        property real restingTilt: selected ? -2.2 : baseTilt
-                        // ListView controla la coordenada Y de cada delegate.
-                        // El desplazamiento ambiental se aplica como transform para no romper el layout.
-                        x: selectionShift + baseOffsetX + driftX
-                        width: selected ? applicationList.width * 0.98 : applicationList.width * 0.91
-                        height: 45
+                        property real stagger: [8, 24, 13, 3, 19, 9][index % 6]
+                        width: applicationList.width
+                        height: 34
                         z: selected ? 10 : 2
-                        rotation: restingTilt + driftRotation
-                        transformOrigin: Item.Center
-                        transform: [
-                            Scale {
-                                origin.x: appEntry.width / 2
-                                origin.y: appEntry.height / 2
-                                xScale: appEntry.selectionScale
-                                yScale: appEntry.selectionScale
-                            },
-                            Translate {
-                                y: appEntry.driftY
+
+                        Item {
+                            x: appEntry.stagger
+                            y: 0
+                            width: parent.width - appEntry.stagger
+                            height: parent.height
+                            rotation: -7
+
+                            Rectangle {
+                                visible: appEntry.selected
+                                x: 0
+                                y: 5
+                                width: Math.min(parent.width * 0.9, appLabel.implicitWidth + 38)
+                                height: 25
+                                rotation: -2
+                                color: "#f45172"
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    width: 12
+                                    height: parent.height
+                                    color: "#ffd2df"
+                                    opacity: 0.9
+                                    rotation: 8
+                                }
+                                Behavior on width {
+                                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                                }
                             }
-                        ]
-                        Behavior on selectionScale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
-                        Behavior on selectionShift { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                        Behavior on restingTilt { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                        Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-                        SequentialAnimation on driftX {
-                            running: !scene.reducedMotion
-                            loops: Animation.Infinite
-                            NumberAnimation { to: appEntry.baseOffsetX >= 0 ? -2 : 2; duration: 1200 + index * 110; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: appEntry.baseOffsetX >= 0 ? 2 : -2; duration: 1500 + index * 90; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 900 + index * 130; easing.type: Easing.OutCubic }
-                        }
-                        SequentialAnimation on driftY {
-                            running: !scene.reducedMotion
-                            loops: Animation.Infinite
-                            NumberAnimation { to: index % 2 === 0 ? 1.1 : -1.1; duration: 1500 + index * 100; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 1700 + index * 90; easing.type: Easing.InOutSine }
-                        }
-                        SequentialAnimation on driftRotation {
-                            running: !scene.reducedMotion
-                            loops: Animation.Infinite
-                            NumberAnimation { to: index % 2 === 0 ? 0.18 : -0.18; duration: 1700 + index * 120; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 1800 + index * 100; easing.type: Easing.OutCubic }
+                            Text {
+                                id: appLabel
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 24
+                                text: modelData.name.toUpperCase()
+                                color: appEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#f3fcff" : "#8deeff")
+                                font.pixelSize: appEntry.selected ? 23 : 20
+                                font.bold: true
+                                font.italic: true
+                                font.letterSpacing: appEntry.selected ? 0.7 : 0.2
+                                elide: Text.ElideRight
+                                Behavior on font.pixelSize {
+                                    NumberAnimation { duration: 170; easing.type: Easing.OutBack }
+                                }
+                            }
                         }
 
-                        Rectangle {
-                            property real plateInset: appEntry.selected ? 0 : 4
-                            anchors.fill: parent
-                            anchors.margins: plateInset
-                            color: appEntry.selected ? "#f45186" : "#061a43"
-                            opacity: appEntry.selected ? 0.98 : 0.76
-                            border.color: appEntry.selected ? "#ffd1df" : "#42dff6"
-                            border.width: appEntry.selected ? 2 : 1
-                            rotation: appEntry.selected ? 1.1 : -1.8
-                            Behavior on plateInset { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
-                            Behavior on opacity { NumberAnimation { duration: 200 } }
-                        }
-                        Rectangle {
-                            x: parent.width * 0.78; y: -5
-                            width: parent.width * 0.17; height: parent.height * 1.15
-                            rotation: -8
-                            color: appEntry.selected ? "#07152f" : "#13cde9"
-                            opacity: appEntry.selected ? 0.18 : 0.12
-                        }
-                        Rectangle {
-                            x: -10; y: parent.height * 0.13
-                            width: appEntry.selected ? 10 : 5
-                            height: parent.height * 0.72
-                            color: appEntry.selected ? "#ffffff" : "#51eaff"
-                            rotation: 7
-                            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                        }
-                        Text {
-                            x: 18; anchors.verticalCenter: parent.verticalCenter
-                            text: index < 9 ? "0" + (index + 1) : String(index + 1)
-                            color: appEntry.selected ? "#07152f" : "#63eaff"
-                            font.pixelSize: appEntry.selected ? 15 : 13
-                            font.bold: true; font.italic: true
-                        }
-                        Text {
-                            x: 61; anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 105
-                            text: modelData.name
-                            color: appEntry.selected ? "#07152f" : (index % 2 === 0 ? "#f3fcff" : "#a5efff")
-                            font.pixelSize: appEntry.selected ? 18 : 16
-                            font.bold: true; font.italic: true
-                            font.letterSpacing: appEntry.selected ? 1.5 : 0.5
-                            elide: Text.ElideRight
-                            Behavior on font.pixelSize { NumberAnimation { duration: 210; easing.type: Easing.OutBack } }
-                        }
-                        Text {
-                            anchors.right: parent.right; anchors.rightMargin: 18
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: appEntry.selected ? "▶" : "◆"
-                            color: appEntry.selected ? "#07152f" : "#58e8ff"
-                            font.pixelSize: appEntry.selected ? 18 : 12
-                            font.bold: true
-                        }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
