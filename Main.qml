@@ -273,62 +273,81 @@ Window {
             anchors.fill: parent
             opacity: 0.9
 
-            // Velo azul de la Hora Oscura.
+            // Velo profundo: convierte el fondo en una escena nocturna claramente legible.
             Rectangle {
                 anchors.fill: parent
-                opacity: 0.19
+                opacity: 0.46
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#02091f" }
-                    GradientStop { position: 0.55; color: "#061b45" }
-                    GradientStop { position: 1.0; color: "#020a20" }
+                    GradientStop { position: 0.0; color: "#010615" }
+                    GradientStop { position: 0.48; color: "#04132f" }
+                    GradientStop { position: 0.78; color: "#061b3b" }
+                    GradientStop { position: 1.0; color: "#010817" }
                 }
             }
 
-            // Nubes altas que cruzan lentamente el halo lunar.
+            // Nubes anchas y visibles que cruzan el cielo detrás de la luna.
             Repeater {
-                model: 4
+                model: 5
                 delegate: Item {
-                    property real cloudWidth: parent.width * (0.13 + (index % 2) * 0.045)
+                    property real cloudWidth: parent.width * (0.19 + (index % 3) * 0.045)
                     width: cloudWidth
-                    height: parent.height * 0.035
-                    y: parent.height * (0.16 + index * 0.075)
-                    x: ((scene.motion * (0.012 + index * 0.002) + index * parent.width * 0.31) % (parent.width + cloudWidth)) - cloudWidth
-                    opacity: 0.055 + (index % 2) * 0.025
+                    height: parent.height * (0.055 + (index % 2) * 0.018)
+                    y: parent.height * (0.12 + index * 0.105)
+                    x: ((scene.motion * (0.010 + index * 0.0018) + index * parent.width * 0.27) % (parent.width + cloudWidth)) - cloudWidth
+                    opacity: 0.105 + (index % 2) * 0.045
                     Rectangle {
-                        x: 0; y: height * 0.35
-                        width: parent.width; height: parent.height * 0.28
+                        x: 0; y: height * 0.38
+                        width: parent.width; height: parent.height * 0.32
                         radius: height / 2
-                        color: "#a9e9ff"
+                        color: "#9bdcf4"
                     }
                     Rectangle {
-                        x: parent.width * 0.18; y: 0
-                        width: parent.width * 0.42; height: parent.height * 0.48
+                        x: parent.width * 0.16; y: 0
+                        width: parent.width * 0.50; height: parent.height * 0.55
                         radius: height / 2
-                        color: "#a9e9ff"
+                        color: "#b8eaff"
+                    }
+                    Rectangle {
+                        x: parent.width * 0.56; y: parent.height * 0.20
+                        width: parent.width * 0.34; height: parent.height * 0.42
+                        radius: height / 2
+                        color: "#8dc9e8"
                     }
                 }
             }
 
+            // Luna grande: ahora es un elemento principal de la escena, no un brillo tenue.
             Rectangle {
                 id: moonHalo
-                x: parent.width * 0.665
-                y: parent.height * 0.105
+                x: parent.width * 0.655
+                y: parent.height * 0.075
                 width: parent.height * 0.43
                 height: width
                 radius: width / 2
                 color: "transparent"
-                border.color: "#79dff4"
-                border.width: 2
-                opacity: 0.16
+                border.color: "#73dcff"
+                border.width: 4
+                opacity: 0.38
             }
             Rectangle {
-                x: moonHalo.x + moonHalo.width * 0.09
-                y: moonHalo.y + moonHalo.height * 0.09
-                width: moonHalo.width * 0.82
+                x: moonHalo.x - moonHalo.width * 0.075
+                y: moonHalo.y - moonHalo.height * 0.075
+                width: moonHalo.width * 1.15
                 height: width
                 radius: width / 2
-                color: "#8acfe9"
-                opacity: 0.055
+                color: "transparent"
+                border.color: "#3cb9ee"
+                border.width: 2
+                opacity: 0.22
+            }
+            Rectangle {
+                x: moonHalo.x + moonHalo.width * 0.13
+                y: moonHalo.y + moonHalo.height * 0.13
+                width: moonHalo.width * 0.74
+                height: width
+                radius: width / 2
+                color: "#9edff5"
+                opacity: 0.18
             }
             Rectangle {
                 x: moonHalo.x + moonHalo.width * 0.22
@@ -336,163 +355,187 @@ Window {
                 width: moonHalo.width * 0.56
                 height: width
                 radius: width / 2
-                color: "#bceeff"
-                opacity: 0.12
+                color: "#d9f6ff"
+                opacity: 0.76
             }
             Rectangle {
-                x: moonHalo.x + moonHalo.width * 0.39
-                y: moonHalo.y + moonHalo.height * 0.39
-                width: moonHalo.width * 0.22
+                x: moonHalo.x + moonHalo.width * 0.29
+                y: moonHalo.y + moonHalo.height * 0.19
+                width: moonHalo.width * 0.46
                 height: width
                 radius: width / 2
-                color: "#d9f7ff"
-                opacity: 0.10
+                color: "#b9eafa"
+                opacity: 0.20
             }
 
-            // Primera capa: edificios muy lejanos.
+            // Ciudad lejana: una línea baja y fragmentada contra el cielo.
             Repeater {
-                model: 34
+                model: 42
                 delegate: Rectangle {
-                    width: parent.width * (0.012 + (index % 3) * 0.006)
-                    height: parent.height * (0.055 + ((index * 11) % 8) * 0.014)
-                    x: parent.width * (index / 34)
-                    y: parent.height - height
-                    color: "#07152f"
-                    opacity: 0.28
+                    width: parent.width * (0.010 + (index % 4) * 0.008)
+                    height: parent.height * (0.10 + ((index * 11) % 8) * 0.020)
+                    x: parent.width * (index / 42)
+                    y: parent.height * 0.91 - height
+                    color: index % 3 === 0 ? "#061126" : "#0a1b37"
+                    opacity: 0.88
                 }
             }
 
-            // Horizonte de la ciudad: bloques oscuros de distintas alturas.
+            // Bloques urbanos intermedios, con ventanas visibles en cian y rosa.
             Repeater {
-                model: 25
+                model: 27
                 delegate: Rectangle {
-                    property real buildingWidth: parent.width * (0.018 + (index % 4) * 0.008)
+                    property real buildingWidth: parent.width * (0.018 + (index % 4) * 0.010)
                     width: buildingWidth
-                    height: parent.height * (0.10 + ((index * 17) % 13) * 0.018)
-                    x: parent.width * (index / 25)
-                    y: parent.height - height
-                    color: index % 3 === 0 ? "#020a20" : "#06132e"
-                    opacity: 0.48
+                    height: parent.height * (0.18 + ((index * 13) % 11) * 0.022)
+                    x: parent.width * (index / 27) + parent.width * 0.004
+                    y: parent.height * 0.92 - height
+                    color: index % 3 === 0 ? "#020918" : "#07152d"
+                    opacity: 0.96
                     Rectangle {
-                        x: parent.width * 0.22
+                        x: parent.width * 0.20
                         y: parent.height * 0.16
-                        width: Math.max(2, parent.width * 0.12)
-                        height: Math.max(3, parent.height * 0.035)
-                        color: "#70dff4"
-                        opacity: 0.12 + (Math.sin(scene.motion / 13 + index * 1.7) + 1) * 0.09
+                        width: Math.max(3, parent.width * 0.13)
+                        height: Math.max(4, parent.height * 0.035)
+                        color: "#78eaff"
+                        opacity: 0.28 + (Math.sin(scene.motion / 14 + index * 1.7) + 1) * 0.17
                     }
                     Rectangle {
-                        x: parent.width * 0.62
-                        y: parent.height * 0.31
-                        width: Math.max(2, parent.width * 0.12)
-                        height: Math.max(3, parent.height * 0.035)
-                        color: "#f05a91"
-                        opacity: 0.08 + (Math.sin(scene.motion / 17 + index * 2.3) + 1) * 0.07
+                        x: parent.width * 0.64
+                        y: parent.height * 0.35
+                        width: Math.max(3, parent.width * 0.12)
+                        height: Math.max(4, parent.height * 0.035)
+                        color: "#ff6b9e"
+                        opacity: 0.22 + (Math.sin(scene.motion / 17 + index * 2.3) + 1) * 0.15
                     }
                 }
             }
 
-            // Segunda capa urbana: edificios intermedios.
+            // Primera línea de edificios cercanos: más alta y más oscura para dar profundidad.
             Repeater {
                 model: 18
                 delegate: Rectangle {
-                    width: parent.width * (0.025 + (index % 4) * 0.009)
-                    height: parent.height * (0.12 + ((index * 7) % 9) * 0.018)
+                    width: parent.width * (0.028 + (index % 4) * 0.012)
+                    height: parent.height * (0.25 + ((index * 7) % 9) * 0.025)
                     x: parent.width * (index / 18) + parent.width * 0.012
-                    y: parent.height - height
-                    color: index % 2 === 0 ? "#030c24" : "#081936"
-                    opacity: 0.62
+                    y: parent.height * 0.94 - height
+                    color: index % 2 === 0 ? "#010713" : "#041027"
+                    opacity: 0.99
                     Rectangle {
                         x: parent.width * 0.28
-                        y: parent.height * 0.22
-                        width: Math.max(2, parent.width * 0.10)
-                        height: Math.max(3, parent.height * 0.025)
-                        color: "#82eaff"
-                        opacity: 0.18 + (Math.sin(scene.motion / 15 + index) + 1) * 0.08
+                        y: parent.height * 0.19
+                        width: Math.max(3, parent.width * 0.11)
+                        height: Math.max(4, parent.height * 0.025)
+                        color: "#8ceeff"
+                        opacity: 0.25 + (Math.sin(scene.motion / 16 + index) + 1) * 0.16
+                    }
+                    Rectangle {
+                        x: parent.width * 0.61
+                        y: parent.height * 0.42
+                        width: Math.max(3, parent.width * 0.10)
+                        height: Math.max(4, parent.height * 0.025)
+                        color: "#f35b91"
+                        opacity: 0.20 + (Math.sin(scene.motion / 19 + index * 1.3) + 1) * 0.13
                     }
                 }
             }
 
-            // Torre central escalonada, como una presencia lejana entre edificios.
+            // Tartarus: una torre escalonada, alta y reconocible sobre el perfil de la ciudad.
             Item {
-                x: parent.width * 0.79
-                y: parent.height * 0.43
-                width: parent.width * 0.10
-                height: parent.height * 0.57
-                opacity: 0.34
+                id: tartarusTower
+                x: parent.width * 0.805
+                y: parent.height * 0.245
+                width: parent.width * 0.145
+                height: parent.height * 0.70
+                opacity: 0.96
+
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 0
-                    width: parent.width * 0.12
-                    height: parent.height * 0.16
-                    color: "#02091e"
+                    width: parent.width * 0.075
+                    height: parent.height * 0.15
+                    color: "#020817"
                 }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * 0.12
-                    width: parent.width * 0.34
-                    height: parent.height * 0.88
-                    color: "#02091e"
+                    y: parent.height * 0.105
+                    width: parent.width * 0.24
+                    height: parent.height * 0.895
+                    color: "#020817"
                 }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * 0.27
-                    width: parent.width * 0.62
-                    height: parent.height * 0.73
-                    color: "#030d27"
-                }
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * 0.48
-                    width: parent.width
-                    height: parent.height * 0.52
-                    color: "#04112d"
-                }
-                // Terrazas y coronas superpuestas para una silueta monumental.
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * 0.18
-                    width: parent.width * 0.48
-                    height: parent.height * 0.035
-                    color: "#071b3c"
+                    y: parent.height * 0.245
+                    width: parent.width * 0.47
+                    height: parent.height * 0.755
+                    color: "#030b1d"
                 }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height * 0.39
-                    width: parent.width * 0.78
-                    height: parent.height * 0.045
-                    color: "#061632"
+                    width: parent.width * 0.72
+                    height: parent.height * 0.61
+                    color: "#041027"
                 }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height * 0.60
-                    width: parent.width * 1.16
-                    height: parent.height * 0.05
-                    color: "#06132f"
+                    y: parent.height * 0.56
+                    width: parent.width * 0.92
+                    height: parent.height * 0.44
+                    color: "#06132b"
                 }
                 Rectangle {
-                    x: parent.width * 0.48
-                    y: parent.height * 0.05
-                    width: 2
-                    height: parent.height * 0.90
-                    color: "#79eaff"
-                    opacity: 0.42
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.16
+                    width: parent.width * 0.36
+                    height: parent.height * 0.035
+                    color: "#102b4b"
                 }
                 Rectangle {
-                    x: parent.width * 0.25
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.34
+                    width: parent.width * 0.62
+                    height: parent.height * 0.04
+                    color: "#102849"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.51
+                    width: parent.width * 0.84
+                    height: parent.height * 0.045
+                    color: "#112b4b"
+                }
+                Rectangle {
+                    x: parent.width * 0.49
+                    y: parent.height * 0.07
+                    width: 4
+                    height: parent.height * 0.87
+                    color: "#65eaff"
+                    opacity: 0.78
+                }
+                Rectangle {
+                    x: parent.width * 0.27
                     y: parent.height * 0.31
-                    width: 3
-                    height: parent.height * 0.18
-                    color: "#f05a91"
-                    opacity: 0.30
+                    width: 4
+                    height: parent.height * 0.22
+                    color: "#f45b91"
+                    opacity: 0.62
                 }
                 Rectangle {
-                    x: parent.width * 0.72
-                    y: parent.height * 0.52
-                    width: 3
-                    height: parent.height * 0.16
-                    color: "#79eaff"
-                    opacity: 0.28
+                    x: parent.width * 0.73
+                    y: parent.height * 0.56
+                    width: 4
+                    height: parent.height * 0.18
+                    color: "#65eaff"
+                    opacity: 0.66
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.02
+                    width: parent.width * 0.13
+                    height: parent.height * 0.035
+                    color: "#8befff"
+                    opacity: 0.82
                 }
             }
 
