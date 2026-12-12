@@ -810,19 +810,25 @@ Window {
                         property real selectionShift: selected ? -5 : 9
                         property real selectionScale: selected ? 1.035 : 1.0
                         property real restingTilt: selected ? -2.2 : baseTilt
+                        // ListView controla la coordenada Y de cada delegate.
+                        // El desplazamiento ambiental se aplica como transform para no romper el layout.
                         x: selectionShift + baseOffsetX + driftX
-                        y: driftY
                         width: selected ? applicationList.width * 0.98 : applicationList.width * 0.91
                         height: 45
                         z: selected ? 10 : 2
                         rotation: restingTilt + driftRotation
                         transformOrigin: Item.Center
-                        transform: Scale {
-                            origin.x: appEntry.width / 2
-                            origin.y: appEntry.height / 2
-                            xScale: appEntry.selectionScale
-                            yScale: appEntry.selectionScale
-                        }
+                        transform: [
+                            Scale {
+                                origin.x: appEntry.width / 2
+                                origin.y: appEntry.height / 2
+                                xScale: appEntry.selectionScale
+                                yScale: appEntry.selectionScale
+                            },
+                            Translate {
+                                y: appEntry.driftY
+                            }
+                        ]
                         Behavior on selectionScale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
                         Behavior on selectionShift { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
                         Behavior on restingTilt { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
