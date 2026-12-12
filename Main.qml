@@ -659,49 +659,111 @@ Window {
         }
 
 
-        // Aplicación: catálogo real de archivos .desktop, búsqueda y vista previa.
+        // Aplicación: composición inspirada en el menú de pausa de Persona 3 Reload.
         Item {
             id: applicationPage
             visible: scene.currentPage === "Aplicación"
-            x: parent.width * 0.315
-            y: parent.height * 0.405
-            width: parent.width * 0.63
-            height: parent.height * 0.49
+            x: parent.width * 0.265
+            y: parent.height * 0.285
+            width: parent.width * 0.70
+            height: parent.height * 0.625
+
+            // Fondo angular común: evita que la sección parezca una ventana convencional.
+            Rectangle {
+                x: 7; y: 12
+                width: parent.width * 0.565
+                height: parent.height * 0.965
+                color: "#020a1b"
+                opacity: 0.68
+                rotation: -1.2
+            }
+            Rectangle {
+                x: parent.width * 0.575; y: 2
+                width: parent.width * 0.415
+                height: parent.height * 0.98
+                color: "#020a1b"
+                opacity: 0.58
+                rotation: 1.1
+            }
 
             Rectangle {
-                id: appListPanel
-                width: parent.width * 0.535
-                height: parent.height
-                color: "#04142f"
-                opacity: 0.95
-                border.color: "#4ce7ff"
-                border.width: 2
-                rotation: -0.35
-
-                Rectangle { width: parent.width * 0.34; height: 5; color: "#f45186" }
-                Text {
-                    x: 22; y: 18
-                    text: "APPLICATION DATABASE"
-                    color: "#68eaff"; font.pixelSize: 15; font.bold: true; font.letterSpacing: 3
+                x: 0; y: 0
+                width: parent.width * 0.56
+                height: parent.height * 0.105
+                color: "#0a3470"
+                opacity: 0.92
+                rotation: -1
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    width: parent.width * 0.22
+                    height: 4
+                    color: "#f45186"
                 }
+                Text {
+                    x: 18; anchors.verticalCenter: parent.verticalCenter
+                    text: "APPLICATION"
+                    color: "#ffffff"
+                    font.pixelSize: 25; font.bold: true; font.italic: true
+                    font.letterSpacing: 3
+                }
+                Text {
+                    anchors.right: parent.right; anchors.rightMargin: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "01  /  SELECT"
+                    color: "#70eaff"
+                    font.pixelSize: 11; font.bold: true; font.letterSpacing: 2
+                }
+            }
+
+            Item {
+                id: appListPanel
+                x: 0; y: parent.height * 0.13
+                width: parent.width * 0.56
+                height: parent.height * 0.87
 
                 Rectangle {
-                    x: 20; y: 48
-                    width: parent.width - 40; height: 48
-                    color: "#071f49"; border.color: "#54e6ff"; border.width: 1
+                    anchors.fill: parent
+                    color: "#06152f"
+                    opacity: 0.97
+                    border.color: "#287fbd"
+                    border.width: 1
+                }
+                Rectangle {
+                    x: 0; y: 0; width: 5; height: parent.height
+                    color: "#4ce7ff"
+                }
+                Rectangle {
+                    x: parent.width * 0.72; y: -5
+                    width: 5; height: parent.height * 0.45
+                    color: "#f45186"
+                    rotation: 7
+                }
+
+                // Búsqueda conserva su comportamiento y sus atajos actuales.
+                Rectangle {
+                    x: 19; y: 17
+                    width: parent.width - 38; height: 43
+                    color: "#0b2852"
+                    border.color: appSearch.activeFocus ? "#ffffff" : "#328ab9"
+                    border.width: appSearch.activeFocus ? 2 : 1
+                    Rectangle {
+                        x: 0; y: 0; width: 4; height: parent.height
+                        color: "#f45186"
+                    }
                     Text {
-                        anchors.left: parent.left; anchors.leftMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "⌕"; color: "#ff76a3"; font.pixelSize: 27; font.bold: true
+                        x: 13; anchors.verticalCenter: parent.verticalCenter
+                        text: "⌕"
+                        color: "#ff83aa"; font.pixelSize: 27; font.bold: true
                     }
                     TextInput {
                         id: appSearch
-                        anchors.left: parent.left; anchors.leftMargin: 48
+                        anchors.left: parent.left; anchors.leftMargin: 47
                         anchors.right: parent.right; anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 36
+                        height: 34
                         color: "#ffffff"; selectionColor: "#f45186"
-                        selectedTextColor: "#06142f"; font.pixelSize: 17; font.bold: true
+                        selectedTextColor: "#06142f"; font.pixelSize: 16; font.bold: true
                         clip: true; focus: applicationPage.visible
                         text: scene.appSearchText
                         onTextChanged: {
@@ -712,8 +774,8 @@ Window {
                         }
                         Text {
                             anchors.fill: parent; verticalAlignment: Text.AlignVCenter
-                            text: "BUSCAR APLICACIÓN..."
-                            color: "#6d91b9"; font: appSearch.font
+                            text: "SEARCH APPLICATIONS"
+                            color: "#7898bd"; font: appSearch.font
                             visible: !appSearch.text
                         }
                         Keys.priority: Keys.BeforeItem
@@ -736,27 +798,39 @@ Window {
                     }
                 }
 
+                // Categorías como pestañas compactas, no como botones genéricos.
                 Flickable {
-                    x: 20; y: 108
-                    width: parent.width - 40; height: 35
+                    x: 20; y: 69
+                    width: parent.width - 40; height: 34
                     clip: true; contentWidth: categoryRow.width; contentHeight: height
                     flickableDirection: Flickable.HorizontalFlick
                     Row {
                         id: categoryRow
-                        spacing: 8
+                        spacing: 13
                         Repeater {
                             model: scene.appCategories
-                            delegate: Rectangle {
-                                width: categoryLabel.implicitWidth + 22; height: 29
-                                color: scene.appCategory === modelData ? "#f45186" : "#0b2c58"
-                                border.color: scene.appFocusArea === "categories" && scene.selectedCategoryIndex === index
-                                              ? "#ffffff" : (scene.appCategory === modelData ? "#ffd1df" : "#267ca8")
-                                border.width: scene.appFocusArea === "categories" && scene.selectedCategoryIndex === index ? 2 : 1
+                            delegate: Item {
+                                width: categoryLabel.implicitWidth + 8
+                                height: 31
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.bottom: parent.bottom
+                                    width: parent.width; height: 3
+                                    color: scene.appCategory === modelData ? "#f45186" : "#28618e"
+                                }
                                 Text {
-                                    id: categoryLabel; anchors.centerIn: parent
+                                    id: categoryLabel
+                                    anchors.centerIn: parent
                                     text: modelData.toUpperCase()
-                                    color: scene.appCategory === modelData ? "#06142f" : "#a9efff"
-                                    font.pixelSize: 11; font.bold: true; font.letterSpacing: 1
+                                    color: scene.appCategory === modelData ? "#ffffff" : "#83cce4"
+                                    font.pixelSize: 11; font.bold: true
+                                    font.letterSpacing: 1
+                                }
+                                Rectangle {
+                                    visible: scene.appFocusArea === "categories" && scene.selectedCategoryIndex === index
+                                    anchors.right: parent.right; anchors.top: parent.top
+                                    width: 5; height: 5; color: "#ffffff"
+                                    rotation: 45
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -772,11 +846,17 @@ Window {
                     }
                 }
 
+                Rectangle {
+                    x: 20; y: 108
+                    width: parent.width - 40; height: 1
+                    color: "#27658e"
+                }
+
                 ListView {
                     id: applicationList
-                    x: 20; y: 153
-                    width: parent.width - 40; height: parent.height - 181
-                    clip: true; spacing: 5
+                    x: 20; y: 119
+                    width: parent.width - 40; height: parent.height - 163
+                    clip: true; spacing: 4
                     model: scene.filteredApplications
                     currentIndex: scene.selectedAppIndex
                     onCurrentIndexChanged: {
@@ -784,25 +864,52 @@ Window {
                             positionViewAtIndex(currentIndex, ListView.Contain)
                     }
                     boundsBehavior: Flickable.StopAtBounds
-                    delegate: Rectangle {
-                        width: applicationList.width; height: 53
-                        color: index === scene.selectedAppIndex ? "#e94d83" : "#08234c"
-                        opacity: index === scene.selectedAppIndex ? 1 : 0.83
-                        border.color: index === scene.selectedAppIndex ? "#ffd2e0" : "#164d78"
-                        border.width: index === scene.selectedAppIndex ? 2 : 1
-                        Text {
-                            x: 13; anchors.verticalCenter: parent.verticalCenter
-                            text: index < 9 ? "0" + (index + 1) : String(index + 1)
-                            color: index === scene.selectedAppIndex ? "#06142f" : "#61e8ff"
-                            font.pixelSize: 15; font.bold: true
+                    delegate: Item {
+                        width: applicationList.width
+                        height: 51
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: index === scene.selectedAppIndex ? "#45d8f3" : "#0a2347"
+                            opacity: index === scene.selectedAppIndex ? 1 : 0.88
+                            border.color: index === scene.selectedAppIndex ? "#d9fbff" : "#173e69"
+                            border.width: index === scene.selectedAppIndex ? 1 : 0
+                        }
+                        Rectangle {
+                            x: 0; y: 0
+                            width: index === scene.selectedAppIndex ? 7 : 3
+                            height: parent.height
+                            color: index === scene.selectedAppIndex ? "#f45186" : "#2588bd"
+                            Behavior on width { NumberAnimation { duration: 150 } }
+                        }
+                        Rectangle {
+                            x: parent.width * 0.82; y: -7
+                            width: 20; height: parent.height + 14
+                            rotation: 9
+                            color: index === scene.selectedAppIndex ? "#ffffff" : "#1a4770"
+                            opacity: index === scene.selectedAppIndex ? 0.15 : 0.22
                         }
                         Text {
-                            x: 53; anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 70; text: modelData.name
-                            color: index === scene.selectedAppIndex ? "#06142f" : "#f1fbff"
+                            x: 17; anchors.verticalCenter: parent.verticalCenter
+                            text: index < 9 ? "0" + (index + 1) : String(index + 1)
+                            color: index === scene.selectedAppIndex ? "#092345" : "#63eaff"
+                            font.pixelSize: 14; font.bold: true; font.italic: true
+                        }
+                        Text {
+                            x: 55; anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 75; text: modelData.name
+                            color: index === scene.selectedAppIndex ? "#061a35" : "#f1fbff"
                             font.pixelSize: 17; font.bold: true
                             font.italic: index === scene.selectedAppIndex
+                            font.letterSpacing: index === scene.selectedAppIndex ? 1 : 0
                             elide: Text.ElideRight
+                        }
+                        Text {
+                            anchors.right: parent.right; anchors.rightMargin: 13
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: index === scene.selectedAppIndex ? "▶" : "›"
+                            color: index === scene.selectedAppIndex ? "#092345" : "#54dff7"
+                            font.pixelSize: 19; font.bold: true
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -815,35 +922,63 @@ Window {
                 }
 
                 Text {
-                    anchors.left: parent.left; anchors.leftMargin: 22
-                    anchors.bottom: parent.bottom; anchors.bottomMargin: 9
-                    text: scene.filteredApplications.length + " / " + appCatalog.applications.length + " APPLICATIONS"
-                    color: "#72eaff"; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2
+                    x: 22; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
+                    text: "APPLICATIONS  //  " + scene.filteredApplications.length + " OF " + appCatalog.applications.length
+                    color: "#75eaff"; font.pixelSize: 10
+                    font.bold: true; font.letterSpacing: 2
                 }
             }
 
-            Rectangle {
+            // Ficha de la aplicación: composición grande y oblicua como panel de pausa.
+            Item {
                 id: appPreviewPanel
-                x: parent.width * 0.56
-                width: parent.width * 0.44; height: parent.height
-                color: "#06132e"; opacity: 0.96
-                border.color: "#f45186"; border.width: 2
-                rotation: 0.45
+                x: parent.width * 0.585
+                y: parent.height * 0.13
+                width: parent.width * 0.415
+                height: parent.height * 0.87
 
                 Rectangle {
-                    anchors.right: parent.right; anchors.top: parent.top
-                    width: parent.width * 0.30; height: 5; color: "#51eaff"
-                }
-                Text {
-                    x: 24; y: 20
-                    text: "SELECTED APPLICATION"
-                    color: "#ff78a4"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 3
+                    anchors.fill: parent
+                    color: "#071a38"
+                    opacity: 0.97
+                    border.color: "#e94d83"
+                    border.width: 1
                 }
                 Rectangle {
-                    x: 24; y: 62; width: 132; height: 132
-                    color: "#0b2b58"; border.color: "#5beaff"; border.width: 2
+                    x: parent.width * 0.76; y: -8
+                    width: parent.width * 0.18; height: parent.height * 0.62
+                    rotation: 10; color: "#0d3b72"; opacity: 0.65
+                }
+                Rectangle {
+                    x: 0; y: 0; width: parent.width * 0.34; height: 5
+                    color: "#4ce7ff"
+                }
+                Text {
+                    x: 22; y: 19
+                    text: "APPLICATION  /  DATA"
+                    color: "#ff82a9"; font.pixelSize: 11
+                    font.bold: true; font.letterSpacing: 2
+                }
+                Text {
+                    anchors.right: parent.right; anchors.rightMargin: 19
+                    y: 17
+                    text: "02"
+                    color: "#3977a5"; font.pixelSize: 25
+                    font.bold: true; font.italic: true
+                }
+
+                Rectangle {
+                    x: 22; y: 55
+                    width: 112; height: 112
+                    color: "#0d3262"
+                    border.color: "#5beaff"; border.width: 2
+                    rotation: -2
+                    Rectangle {
+                        x: -5; y: 13; width: 5; height: 72
+                        color: "#f45186"
+                    }
                     Image {
-                        anchors.fill: parent; anchors.margins: 12
+                        anchors.fill: parent; anchors.margins: 11
                         source: scene.selectedApp ? scene.selectedApp.iconData : ""
                         fillMode: Image.PreserveAspectFit
                         visible: status === Image.Ready
@@ -852,47 +987,67 @@ Window {
                         anchors.centerIn: parent
                         visible: !scene.selectedApp || !scene.selectedApp.iconData
                         text: scene.selectedApp ? scene.selectedApp.name.charAt(0).toUpperCase() : "?"
-                        color: "#ffffff"; font.pixelSize: 68; font.bold: true; font.italic: true
+                        color: "#ffffff"; font.pixelSize: 62
+                        font.bold: true; font.italic: true
                     }
                 }
                 Text {
-                    x: 24; y: 220; width: parent.width - 48
-                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : ""
-                    color: "#ffffff"; font.pixelSize: 25; font.bold: true; font.italic: true
-                    wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
-                }
-                Text {
-                    x: 24; y: 292; width: parent.width - 48
-                    text: scene.selectedApp
-                          ? (scene.selectedApp.genericName || scene.selectedApp.category)
-                          : "SELECCIONA UNA APLICACIÓN"
-                    color: "#63eaff"; font.pixelSize: 15; font.bold: true
-                    font.letterSpacing: 2; wrapMode: Text.Wrap
+                    x: 22; y: 185
+                    width: parent.width - 44
+                    text: scene.selectedApp ? scene.selectedApp.name.toUpperCase() : "NO APPLICATION"
+                    color: "#ffffff"; font.pixelSize: 23
+                    font.bold: true; font.italic: true
+                    font.letterSpacing: 1
+                    wrapMode: Text.Wrap; maximumLineCount: 2
+                    elide: Text.ElideRight
                 }
                 Rectangle {
-                    x: 24; y: 330; width: parent.width - 48; height: 1; color: "#287ca8"
+                    x: 22; y: 247
+                    width: parent.width - 44; height: 2
+                    color: "#287ca8"
                 }
                 Text {
-                    x: 24; y: 348; width: parent.width - 48; height: 70
+                    x: 22; y: 263
+                    width: parent.width - 44
+                    text: scene.selectedApp
+                          ? (scene.selectedApp.genericName || scene.selectedApp.category).toUpperCase()
+                          : "SELECT AN APPLICATION"
+                    color: "#63eaff"; font.pixelSize: 12
+                    font.bold: true; font.letterSpacing: 2
+                    wrapMode: Text.Wrap
+                }
+                Text {
+                    x: 22; y: 296
+                    width: parent.width - 44; height: 77
                     text: scene.selectedApp
                           ? (scene.selectedApp.comment || "Sin descripción disponible.")
                           : "El catálogo detecta aplicaciones instaladas desde sus archivos .desktop."
-                    color: "#c2e9f3"; font.pixelSize: 15
+                    color: "#c5eaf4"; font.pixelSize: 13
                     wrapMode: Text.WordWrap; elide: Text.ElideRight
                 }
-                Text {
-                    x: 24; y: 430
-                    text: scene.selectedApp
-                          ? "CATEGORÍA  //  " + scene.selectedApp.category.toUpperCase()
-                          : "CATEGORÍA  //  —"
-                    color: "#ff80a7"; font.pixelSize: 12; font.bold: true; font.letterSpacing: 2
+                Rectangle {
+                    x: 22; y: 382
+                    width: parent.width - 44; height: 1
+                    color: "#28628d"
                 }
                 Text {
-                    x: 24; y: 456; width: parent.width - 48
+                    x: 22; y: 396
+                    width: parent.width - 44
+                    text: scene.selectedApp
+                          ? "CATEGORY  //  " + scene.selectedApp.category.toUpperCase()
+                          : "CATEGORY  //  —"
+                    color: "#ff80a7"; font.pixelSize: 10
+                    font.bold: true; font.letterSpacing: 1
+                    elide: Text.ElideRight
+                }
+                Text {
+                    x: 22; y: 423
+                    width: parent.width - 44
                     text: scene.appLaunchStatus ||
-                          (scene.selectedApp ? "ENTER  //  EJECUTAR APLICACIÓN" : "")
-                    color: "#77edff"; font.pixelSize: 12; font.bold: true
-                    font.letterSpacing: 1; elide: Text.ElideRight
+                          (scene.selectedApp ? "ENTER  //  LAUNCH" : "")
+                    color: "#77edff"; font.pixelSize: 10
+                    font.bold: true; font.letterSpacing: 1
+                    elide: Text.ElideRight
                 }
             }
         }
