@@ -549,6 +549,34 @@ Window {
             }
         }
 
+        // Niebla distante: una capa tenue que separa la ciudad del cielo.
+        Item {
+            x: parent.width * 0.24 + Math.sin(scene.motion / 95) * 18
+            y: parent.height * 0.735
+            width: parent.width * 0.72
+            height: parent.height * 0.12
+            opacity: 0.20
+
+            Rectangle {
+                x: 0; y: parent.height * 0.22
+                width: parent.width; height: parent.height * 0.34
+                radius: height / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#007db9" }
+                    GradientStop { position: 0.48; color: "#b8f4ff" }
+                    GradientStop { position: 1.0; color: "#0875b7" }
+                }
+                opacity: 0.30
+            }
+            Rectangle {
+                x: parent.width * 0.12; y: parent.height * 0.48
+                width: parent.width * 0.76; height: parent.height * 0.22
+                radius: height / 2
+                color: "#b9efff"
+                opacity: 0.22
+            }
+        }
+
         // Acentos laterales: cortes diagonales finos en vez de placas cuadradas.
         Item {
             x: -parent.width * 0.075
@@ -656,6 +684,102 @@ Window {
                     loops: Animation.Infinite
                     NumberAnimation { to: baseY - 38 - (index % 4) * 12; duration: 2600 + index * 170; easing.type: Easing.InOutSine }
                     NumberAnimation { to: baseY; duration: 2900 + index * 130; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+
+        // Mariposa lunar: pequeño emblema vivo del fondo, sin competir con el menú.
+        Item {
+            id: moonButterfly
+            x: parent.width * 0.615
+            y: parent.height * 0.385 + Math.sin(scene.motion / 18) * 7
+            width: 48
+            height: 44
+            opacity: 0.82
+
+            Rectangle {
+                x: 3; y: 1; width: 21; height: 27
+                radius: width / 2
+                color: "#65eaff"
+                opacity: 0.78
+                rotation: -28
+                transformOrigin: Item.Right
+                RotationAnimation on rotation {
+                    from: -28; to: -12; duration: 1900
+                    loops: Animation.Infinite; running: !scene.reducedMotion
+                    easing.type: Easing.InOutSine
+                }
+            }
+            Rectangle {
+                x: 24; y: 1; width: 21; height: 27
+                radius: width / 2
+                color: "#ff78a8"
+                opacity: 0.76
+                rotation: 28
+                transformOrigin: Item.Left
+                RotationAnimation on rotation {
+                    from: 28; to: 12; duration: 1900
+                    loops: Animation.Infinite; running: !scene.reducedMotion
+                    easing.type: Easing.InOutSine
+                }
+            }
+            Rectangle {
+                x: 7; y: 20; width: 16; height: 19
+                radius: width / 2
+                color: "#55dff5"
+                opacity: 0.58
+                rotation: 30
+            }
+            Rectangle {
+                x: 25; y: 20; width: 16; height: 19
+                radius: width / 2
+                color: "#f45b91"
+                opacity: 0.58
+                rotation: -30
+            }
+            Rectangle {
+                x: 22; y: 8; width: 4; height: 29
+                radius: 2
+                color: "#e4fbff"
+            }
+            Rectangle {
+                x: 17; y: 5; width: 2; height: 12
+                color: "#d8f7ff"
+                rotation: -28
+            }
+            Rectangle {
+                x: 29; y: 5; width: 2; height: 12
+                color: "#d8f7ff"
+                rotation: 28
+            }
+        }
+
+        // Indicador ambiental: lectura visual discreta de la señal de SEES.
+        Item {
+            x: parent.width * 0.865
+            y: parent.height * 0.345
+            width: parent.width * 0.105
+            height: 34
+            opacity: 0.72
+
+            Text {
+                x: 0; y: 0
+                text: "SEES  //  LINK"
+                color: "#9ceeff"
+                font.pixelSize: 10
+                font.bold: true
+                font.letterSpacing: 2
+            }
+            Row {
+                x: 1; y: 20
+                spacing: 6
+                Repeater {
+                    model: 3
+                    delegate: Rectangle {
+                        width: 24; height: 3
+                        color: index === 1 ? "#ff6b9c" : "#65eaff"
+                        opacity: 0.35 + (index * 0.2)
+                    }
                 }
             }
         }
