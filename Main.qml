@@ -550,43 +550,59 @@ Window {
             }
         }
 
-        // Grandes marcas gráficas en el borde: varias capas, no una silueta minimalista.
+        // Acentos laterales: cortes diagonales finos en vez de placas cuadradas.
         Item {
-            x: -parent.width * 0.08
-            y: parent.height * 0.12
-            width: parent.width * 0.38
-            height: parent.height * 0.78
+            x: -parent.width * 0.075
+            y: parent.height * 0.10
+            width: parent.width * 0.30
+            height: parent.height * 0.80
             rotation: -9
+            opacity: 0.92
 
             Rectangle {
-                x: 0; y: 0
-                width: parent.width * 0.58; height: parent.height * 0.15
-                color: "#00dff5"; opacity: 0.78
+                x: parent.width * 0.20
+                y: parent.height * 0.03
+                width: parent.width * 0.045
+                height: parent.height * 0.88
+                color: "#00dff5"
+                opacity: 0.62
+                rotation: 17
+            }
+            Rectangle {
+                x: parent.width * 0.43
+                y: parent.height * 0.18
+                width: parent.width * 0.36
+                height: 3
+                color: "#e94b83"
+                opacity: 0.9
                 rotation: -17
             }
             Rectangle {
-                x: parent.width * 0.08; y: parent.height * 0.24
-                width: parent.width * 0.72; height: parent.height * 0.045
-                color: "#e94b83"; opacity: 0.92
+                x: parent.width * 0.12
+                y: parent.height * 0.43
+                width: parent.width * 0.58
+                height: 2
+                color: "#8ceeff"
+                opacity: 0.72
                 rotation: -17
             }
             Rectangle {
-                x: parent.width * 0.02; y: parent.height * 0.34
-                width: parent.width * 0.48; height: parent.height * 0.20
-                color: "#06112f"; opacity: 0.82
-                rotation: -17
+                x: parent.width * 0.47
+                y: parent.height * 0.68
+                width: parent.width * 0.035
+                height: parent.height * 0.23
+                color: "#f45186"
+                opacity: 0.82
+                rotation: 17
             }
             Rectangle {
-                x: parent.width * 0.18; y: parent.height * 0.62
-                width: parent.width * 0.64; height: parent.height * 0.07
-                color: "#50eaff"; opacity: 0.64
-                rotation: -17
-            }
-            Rectangle {
-                x: parent.width * 0.40; y: parent.height * 0.78
-                width: parent.width * 0.34; height: parent.height * 0.12
-                color: "#e94b83"; opacity: 0.84
-                rotation: -17
+                x: parent.width * 0.72
+                y: parent.height * 0.30
+                width: parent.width * 0.025
+                height: parent.height * 0.48
+                color: "#55eaff"
+                opacity: 0.48
+                rotation: 17
             }
         }
 
