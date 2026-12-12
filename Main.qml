@@ -27,29 +27,12 @@ Window {
         }
     }
 
-    // En Aplicación: Tab cambia el área de navegación; las flechas actúan
-    // sobre categorías o aplicaciones según el área activa.
-    Shortcut {
-        sequence: "Tab"
-        context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
-        onActivated: {
-            if (scene.appFocusArea === "search") {
-                scene.appFocusArea = "categories"
-            } else if (scene.appFocusArea === "categories") {
-                scene.appFocusArea = "apps"
-            } else {
-                scene.appFocusArea = "search"
-                appSearch.forceActiveFocus()
-            }
-        }
-    }
-
     Shortcut {
         sequence: "Left"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea === "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: {
+            scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.max(0, scene.selectedCategoryIndex - 1)
             scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
             scene.refreshApplications()
@@ -61,6 +44,7 @@ Window {
         context: Qt.WindowShortcut
         enabled: scene.currentPage === "Aplicación" && scene.appFocusArea === "categories"
         onActivated: {
+            scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
             scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
             scene.refreshApplications()
@@ -70,7 +54,7 @@ Window {
     Shortcut {
         sequence: "Down"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: scene.selectApplication(Math.min(scene.selectedAppIndex + 1, scene.filteredApplications.length - 1))
     }
 
@@ -951,7 +935,7 @@ Window {
             x: parent.width * 0.045
             anchors.bottom: parent.bottom
             anchors.bottomMargin: parent.height * 0.045
-            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "TAB  ÁREA       ←  →  CATEGORÍAS       ↑  ↓  APLICACIONES       ENTER  EJECUTAR       ESC  VOLVER" : "ESC   VOLVER AL MENÚ")
+            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "←  →  CATEGORÍAS       ↑  ↓  APLICACIONES       ENTER  EJECUTAR       ESC  VOLVER" : "ESC   VOLVER AL MENÚ")
             color: "#91efff"
             font.pixelSize: Math.max(11, parent.height * 0.015)
             font.bold: true
