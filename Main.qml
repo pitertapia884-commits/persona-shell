@@ -27,6 +27,74 @@ Window {
         }
     }
 
+    // En Aplicación: Tab cambia el área de navegación; las flechas actúan
+    // sobre categorías o aplicaciones según el área activa.
+    Shortcut {
+        sequence: "Tab"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación"
+        onActivated: {
+            if (scene.appFocusArea === "search") {
+                scene.appFocusArea = "categories"
+            } else if (scene.appFocusArea === "categories") {
+                scene.appFocusArea = "apps"
+            } else {
+                scene.appFocusArea = "search"
+                appSearch.forceActiveFocus()
+            }
+        }
+    }
+
+    Shortcut {
+        sequence: "Left"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea === "categories"
+        onActivated: {
+            scene.selectedCategoryIndex = Math.max(0, scene.selectedCategoryIndex - 1)
+            scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
+            scene.refreshApplications()
+        }
+    }
+
+    Shortcut {
+        sequence: "Right"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea === "categories"
+        onActivated: {
+            scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
+            scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
+            scene.refreshApplications()
+        }
+    }
+
+    Shortcut {
+        sequence: "Down"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        onActivated: scene.selectApplication(Math.min(scene.selectedAppIndex + 1, scene.filteredApplications.length - 1))
+    }
+
+    Shortcut {
+        sequence: "Up"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        onActivated: scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
+    }
+
+    Shortcut {
+        sequence: "Return"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        onActivated: scene.launchSelectedApplication()
+    }
+
+    Shortcut {
+        sequence: "Enter"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        onActivated: scene.launchSelectedApplication()
+    }
+
     Shortcut {
         sequence: "Down"
         context: Qt.WindowShortcut
@@ -68,6 +136,8 @@ Window {
         property bool reducedMotion: false
         property string appSearchText: ""
         property string appCategory: "Todas"
+        property string appFocusArea: "search"
+        property int selectedCategoryIndex: 0
         property int selectedAppIndex: -1
         property var filteredApplications: []
         property var appCategories: ["Todas"]
@@ -75,7 +145,7 @@ Window {
         property string appLaunchStatus: ""
 
         function normalizeSearch(value) {
-            return String(value).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+            return String(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         }
 
         function refreshApplications() {
@@ -95,15 +165,22 @@ Window {
                 appCategory = "Todas"
 
             var needle = normalizeSearch(appSearchText.trim())
-            var results = []
+            var startsWithResults = []
+            var containsResults = []
             for (var j = 0; j < allApps.length; ++j) {
                 var app = allApps[j]
                 var categoryMatch = appCategory === "Todas" || app.category === appCategory
-                var searchable = normalizeSearch(app.name + " " + app.genericName + " " + app.comment)
-                if (categoryMatch && (!needle || searchable.indexOf(needle) !== -1))
-                    results.push(app)
+                var searchableName = normalizeSearch(app.name)
+                if (categoryMatch && (!needle || searchableName.indexOf(needle) !== -1)) {
+                    if (needle && searchableName.indexOf(needle) === 0)
+                        startsWithResults.push(app)
+                    else
+                        containsResults.push(app)
+                }
             }
 
+            // Prioriza nombres que empiezan con lo escrito; el resto queda debajo.
+            var results = startsWithResults.concat(containsResults)
             filteredApplications = results
             selectedAppIndex = results.length > 0 ? 0 : -1
             selectedApp = results.length > 0 ? results[0] : null
@@ -134,8 +211,12 @@ Window {
         }
 
         onCurrentPageChanged: {
-            if (currentPage === "Aplicación")
+            if (currentPage === "Aplicación") {
+                appFocusArea = "search"
+                selectedCategoryIndex = Math.max(0, appCategories.indexOf(appCategory))
                 refreshApplications()
+                Qt.callLater(function() { appSearch.forceActiveFocus() })
+            }
         }
 
         Connections {
@@ -651,18 +732,9 @@ Window {
                             color: "#6d91b9"; font: appSearch.font
                             visible: !appSearch.text
                         }
-                        Keys.onPressed: function(event) {
-                            if (event.key === Qt.Key_Down) {
-                                scene.selectApplication(Math.min(scene.selectedAppIndex + 1,
-                                                                  scene.filteredApplications.length - 1))
-                                event.accepted = true
-                            } else if (event.key === Qt.Key_Up) {
-                                scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
-                                event.accepted = true
-                            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                                scene.launchSelectedApplication()
-                                event.accepted = true
-                            }
+                        onActiveFocusChanged: {
+                            if (activeFocus)
+                                scene.appFocusArea = "search"
                         }
                     }
                 }
@@ -680,8 +752,9 @@ Window {
                             delegate: Rectangle {
                                 width: categoryLabel.implicitWidth + 22; height: 29
                                 color: scene.appCategory === modelData ? "#f45186" : "#0b2c58"
-                                border.color: scene.appCategory === modelData ? "#ffd1df" : "#267ca8"
-                                border.width: 1
+                                border.color: scene.appFocusArea === "categories" && scene.selectedCategoryIndex === index
+                                              ? "#ffffff" : (scene.appCategory === modelData ? "#ffd1df" : "#267ca8")
+                                border.width: scene.appFocusArea === "categories" && scene.selectedCategoryIndex === index ? 2 : 1
                                 Text {
                                     id: categoryLabel; anchors.centerIn: parent
                                     text: modelData.toUpperCase()
@@ -691,6 +764,8 @@ Window {
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: {
+                                        scene.appFocusArea = "categories"
+                                        scene.selectedCategoryIndex = index
                                         scene.appCategory = modelData
                                         scene.refreshApplications()
                                     }
@@ -735,8 +810,8 @@ Window {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
+                                scene.appFocusArea = "apps"
                                 scene.selectApplication(index)
-                                appSearch.forceActiveFocus()
                             }
                         }
                     }
@@ -876,7 +951,7 @@ Window {
             x: parent.width * 0.045
             anchors.bottom: parent.bottom
             anchors.bottomMargin: parent.height * 0.045
-            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "↑  ↓   NAVEGAR       ENTER   EJECUTAR       ESC   VOLVER" : "ESC   VOLVER AL MENÚ")
+            text: scene.currentPage === "" ? "↑  ↓   NAVEGAR       ENTER   ENTRAR       ESC   SALIR" : (scene.currentPage === "Aplicación" ? "TAB  ÁREA       ←  →  CATEGORÍAS       ↑  ↓  APLICACIONES       ENTER  EJECUTAR       ESC  VOLVER" : "ESC   VOLVER AL MENÚ")
             color: "#91efff"
             font.pixelSize: Math.max(11, parent.height * 0.015)
             font.bold: true
