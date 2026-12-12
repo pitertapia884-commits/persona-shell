@@ -10,6 +10,51 @@ Window {
     title: "Persona Shell — Persona 3 Reload"
     color: "#041126"
 
+    // Atajos de ventana: siguen funcionando aunque un control interno pierda el foco.
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        onActivated: {
+            if (scene.currentPage === "Aplicación" && appSearch.text.length > 0) {
+                appSearch.text = ""
+                appSearch.forceActiveFocus()
+            } else if (scene.currentPage !== "") {
+                scene.currentPage = ""
+                scene.forceActiveFocus()
+            } else {
+                window.close()
+            }
+        }
+    }
+
+    Shortcut {
+        sequence: "Down"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === ""
+        onActivated: scene.selectedIndex = (scene.selectedIndex + 1) % scene.shellSections.length
+    }
+
+    Shortcut {
+        sequence: "Up"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === ""
+        onActivated: scene.selectedIndex = (scene.selectedIndex - 1 + scene.shellSections.length) % scene.shellSections.length
+    }
+
+    Shortcut {
+        sequence: "Return"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === ""
+        onActivated: scene.currentPage = scene.shellSections[scene.selectedIndex]
+    }
+
+    Shortcut {
+        sequence: "Enter"
+        context: Qt.WindowShortcut
+        enabled: scene.currentPage === ""
+        onActivated: scene.currentPage = scene.shellSections[scene.selectedIndex]
+    }
+
     Item {
         id: scene
         anchors.fill: parent
@@ -617,14 +662,6 @@ Window {
                             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                 scene.launchSelectedApplication()
                                 event.accepted = true
-                            } else if (event.key === Qt.Key_Escape) {
-                                if (appSearch.text.length > 0) {
-                                    appSearch.text = ""
-                                    appSearch.forceActiveFocus()
-                                } else {
-                                    scene.currentPage = ""
-                                }
-                                event.accepted = true
                             }
                         }
                     }
@@ -846,23 +883,6 @@ Window {
             font.letterSpacing: 2
         }
 
-        Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Escape) {
-                if (scene.currentPage !== "")
-                    scene.currentPage = ""
-                else
-                    window.close()
-                event.accepted = true
-            } else if (scene.currentPage === "" && event.key === Qt.Key_Down) {
-                scene.selectedIndex = (scene.selectedIndex + 1) % scene.shellSections.length
-                event.accepted = true
-            } else if (scene.currentPage === "" && event.key === Qt.Key_Up) {
-                scene.selectedIndex = (scene.selectedIndex - 1 + scene.shellSections.length) % scene.shellSections.length
-                event.accepted = true
-            } else if (scene.currentPage === "" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-                scene.currentPage = scene.shellSections[scene.selectedIndex]
-                event.accepted = true
-            }
-        }
+
     }
 }
