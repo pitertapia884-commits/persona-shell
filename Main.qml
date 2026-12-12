@@ -727,7 +727,7 @@ Window {
                 ListView {
                     id: applicationList
                     x: 0; y: 96
-                    width: parent.width - 8; height: parent.height - 101
+                    width: parent.width - 8; height: parent.height - 132
                     clip: true; spacing: -1
                     model: scene.filteredApplications
                     currentIndex: scene.selectedAppIndex
