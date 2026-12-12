@@ -30,7 +30,7 @@ Window {
     Shortcut {
         sequence: "Left"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus
         onActivated: {
             scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.max(0, scene.selectedCategoryIndex - 1)
@@ -42,7 +42,7 @@ Window {
     Shortcut {
         sequence: "Right"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus
         onActivated: {
             scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
@@ -715,6 +715,19 @@ Window {
                             text: "BUSCAR APLICACIÓN..."
                             color: "#6d91b9"; font: appSearch.font
                             visible: !appSearch.text
+                        }
+                        Keys.priority: Keys.BeforeItem
+                        Keys.onLeftPressed: {
+                            scene.appFocusArea = "categories"
+                            scene.selectedCategoryIndex = Math.max(0, scene.selectedCategoryIndex - 1)
+                            scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
+                            scene.refreshApplications()
+                        }
+                        Keys.onRightPressed: {
+                            scene.appFocusArea = "categories"
+                            scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
+                            scene.appCategory = scene.appCategories[scene.selectedCategoryIndex]
+                            scene.refreshApplications()
                         }
                         onActiveFocusChanged: {
                             if (activeFocus)
