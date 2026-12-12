@@ -216,7 +216,6 @@ Window {
             running: !scene.reducedMotion
             onTriggered: {
                 scene.motion = (scene.motion + 0.7) % 10000
-                waves.requestPaint()
             }
         }
 
@@ -657,25 +656,6 @@ Window {
                     loops: Animation.Infinite
                     NumberAnimation { to: baseY - 38 - (index % 4) * 12; duration: 2600 + index * 170; easing.type: Easing.InOutSine }
                     NumberAnimation { to: baseY; duration: 2900 + index * 130; easing.type: Easing.InOutSine }
-                }
-            }
-        }
-
-        Canvas {
-            id: waves
-            anchors.fill: parent
-            onPaint: {
-                var c = getContext("2d")
-                c.clearRect(0, 0, width, height)
-                for (var i = 0; i < 13; ++i) {
-                    var y = height * (0.12 + i * 0.052)
-                    c.beginPath()
-                    c.moveTo(width * 0.24, y)
-                    c.bezierCurveTo(width * 0.45, y - 95 + Math.sin(scene.motion / 105 + i) * 28,
-                                    width * 0.72, y + 78, width * 1.04, y - 28)
-                    c.strokeStyle = i % 3 === 0 ? "rgba(111,244,255,0.25)" : "rgba(255,255,255,0.075)"
-                    c.lineWidth = i % 3 === 0 ? 3 : 1.4
-                    c.stroke()
                 }
             }
         }
