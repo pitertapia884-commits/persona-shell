@@ -467,7 +467,7 @@ Window {
             rotation: -2
         }
 
-        // Menú principal: cada opción es una pieza gráfica que crece en su sitio.
+        // Menú principal: columna tipográfica diagonal inspirada en Persona 3 Reload.
         Item {
             id: menu
             visible: scene.currentPage === ""
@@ -481,123 +481,60 @@ Window {
                 delegate: Item {
                     id: menuEntry
                     property bool selected: index === scene.selectedIndex
-                    property real driftX: 0
-                    property real driftY: 0
-                    property real driftRotation: 0
-                    property real baseOffsetX: [-4, 10, -7, 12, -3][index]
-                    property real baseTilt: [-1.4, 1.1, -0.8, 1.3, -1.0][index]
-                    property real selectionShift: selected ? -8 : 18
-                    property real selectionScale: selected ? 1.045 : 1.0
-                    property real restingTilt: selected ? -3.0 : baseTilt
-                    x: selectionShift + baseOffsetX + driftX
-                    y: index * (menu.height * 0.17) + driftY
-                    width: selected ? menu.width * 0.96 : menu.width * 0.88
+                    property real stagger: [0, 17, 8, 25, 12][index]
+                    property real drift: 0
+                    x: stagger
+                    y: index * (menu.height * 0.155) + drift
+                    width: menu.width - stagger
                     height: menu.height * 0.15
                     z: selected ? 10 : 2
-                    rotation: restingTilt + driftRotation
-                    transformOrigin: Item.Center
-                    transform: Scale {
-                        origin.x: menuEntry.width / 2
-                        origin.y: menuEntry.height / 2
-                        xScale: menuEntry.selectionScale
-                        yScale: menuEntry.selectionScale
-                    }
+                    rotation: -7
 
-                    Behavior on selectionScale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                    Behavior on selectionShift { NumberAnimation { duration: 280; easing.type: Easing.OutBack } }
-                    Behavior on restingTilt { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-
-                    // Deriva desigual y lenta: cada placa tiene su propio ritmo.
-                    SequentialAnimation on driftX {
+                    SequentialAnimation on drift {
                         running: !scene.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? -2.5 : 2.5; duration: 1050 + index * 190; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: menuEntry.baseOffsetX >= 0 ? 3 : -2.5; duration: 780 + index * 230; easing.type: Easing.InOutQuad }
-                        NumberAnimation { to: 0; duration: 1250 + index * 110; easing.type: Easing.OutCubic }
-                    }
-                    SequentialAnimation on driftY {
-                        running: !scene.reducedMotion
-                        loops: Animation.Infinite
-                        NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1180 + index * 150; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: index % 2 === 0 ? -1 : 1.3; duration: 840 + index * 210; easing.type: Easing.InOutQuad }
-                        NumberAnimation { to: 0; duration: 1370 + index * 90; easing.type: Easing.OutCubic }
-                    }
-                    SequentialAnimation on driftRotation {
-                        running: !scene.reducedMotion
-                        loops: Animation.Infinite
-                        NumberAnimation { to: index % 2 === 0 ? 0.28 : -0.24; duration: 1450 + index * 170; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: index % 2 === 0 ? -0.22 : 0.3; duration: 920 + index * 190; easing.type: Easing.InOutQuad }
-                        NumberAnimation { to: 0; duration: 1510 + index * 130; easing.type: Easing.OutCubic }
+                        NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1500 + index * 170; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 0; duration: 1700 + index * 130; easing.type: Easing.InOutSine }
                     }
 
                     Rectangle {
-                        property real plateInset: menuEntry.selected ? 0 : 5
-                        anchors.fill: parent
-                        anchors.margins: plateInset
-                        color: menuEntry.selected ? "#f45186" : "#061a43"
-                        opacity: menuEntry.selected ? 0.98 : 0.72
-                        border.color: menuEntry.selected ? "#ffd1df" : "#42dff6"
-                        border.width: menuEntry.selected ? 2 : 1
-                        rotation: menuEntry.selected ? 1.1 : -1.8
-                        Behavior on plateInset { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                        Behavior on opacity { NumberAnimation { duration: 220 } }
-                    }
-
-                    // Corte diagonal interior para romper la forma de botón rectangular.
-                    Rectangle {
-                        x: parent.width * 0.76
-                        y: -5
-                        width: parent.width * 0.20
-                        height: parent.height * 1.12
-                        rotation: -8
-                        color: menuEntry.selected ? "#07152f" : "#13cde9"
-                        opacity: menuEntry.selected ? 0.18 : 0.12
-                    }
-
-                    Rectangle {
-                        x: -13
-                        y: parent.height * 0.13
-                        width: menuEntry.selected ? 13 : 6
+                        visible: menuEntry.selected
+                        x: 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(parent.width * 0.88, menuLabel.implicitWidth + 38)
                         height: parent.height * 0.72
-                        color: menuEntry.selected ? "#ffffff" : "#51eaff"
-                        rotation: 7
-                        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                        rotation: -2
+                        color: "#f45172"
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            width: 14
+                            height: parent.height
+                            color: "#ffd2df"
+                            opacity: 0.85
+                            rotation: 8
+                        }
+                        Behavior on width {
+                            NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                        }
                     }
 
                     Text {
-                        x: 24
+                        id: menuLabel
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: scene.sectionCodes[index]
-                        color: menuEntry.selected ? "#07152f" : "#63eaff"
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.35 : parent.height * 0.27
-                        font.bold: true
-                        font.italic: true
-                        Behavior on font.pixelSize { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
-                    }
-
-                    Text {
-                        x: 92
-                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 24
                         text: modelData.toUpperCase()
-                        color: menuEntry.selected ? "#07152f" : (index % 2 === 0 ? "#f3fcff" : "#a5efff")
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.61 : parent.height * 0.49
+                        color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
+                        font.pixelSize: menuEntry.selected ? parent.height * 0.82 : parent.height * 0.72
                         font.bold: true
                         font.italic: true
-                        font.letterSpacing: menuEntry.selected ? 2 : 1
-                        Behavior on font.pixelSize { NumberAnimation { duration: 230; easing.type: Easing.OutBack } }
-                        Behavior on color { ColorAnimation { duration: 180 } }
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 30
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: menuEntry.selected ? "▶  SELECT" : "◆"
-                        color: menuEntry.selected ? "#07152f" : "#58e8ff"
-                        font.pixelSize: menuEntry.selected ? 17 : 21
-                        font.bold: true
-                        font.letterSpacing: 2
+                        font.letterSpacing: menuEntry.selected ? 1.1 : 0.4
+                        elide: Text.ElideRight
+                        Behavior on font.pixelSize {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                        }
+                        Behavior on color { ColorAnimation { duration: 160 } }
                     }
 
                     MouseArea {
