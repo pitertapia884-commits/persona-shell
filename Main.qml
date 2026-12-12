@@ -273,6 +273,42 @@ Window {
             anchors.fill: parent
             opacity: 0.9
 
+            // Velo azul de la Hora Oscura.
+            Rectangle {
+                anchors.fill: parent
+                opacity: 0.19
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#02091f" }
+                    GradientStop { position: 0.55; color: "#061b45" }
+                    GradientStop { position: 1.0; color: "#020a20" }
+                }
+            }
+
+            // Nubes altas que cruzan lentamente el halo lunar.
+            Repeater {
+                model: 4
+                delegate: Item {
+                    property real cloudWidth: parent.width * (0.13 + (index % 2) * 0.045)
+                    width: cloudWidth
+                    height: parent.height * 0.035
+                    y: parent.height * (0.16 + index * 0.075)
+                    x: ((scene.motion * (0.012 + index * 0.002) + index * parent.width * 0.31) % (parent.width + cloudWidth)) - cloudWidth
+                    opacity: 0.055 + (index % 2) * 0.025
+                    Rectangle {
+                        x: 0; y: height * 0.35
+                        width: parent.width; height: parent.height * 0.28
+                        radius: height / 2
+                        color: "#a9e9ff"
+                    }
+                    Rectangle {
+                        x: parent.width * 0.18; y: 0
+                        width: parent.width * 0.42; height: parent.height * 0.48
+                        radius: height / 2
+                        color: "#a9e9ff"
+                    }
+                }
+            }
+
             Rectangle {
                 id: moonHalo
                 x: parent.width * 0.665
@@ -313,6 +349,19 @@ Window {
                 opacity: 0.10
             }
 
+            // Primera capa: edificios muy lejanos.
+            Repeater {
+                model: 34
+                delegate: Rectangle {
+                    width: parent.width * (0.012 + (index % 3) * 0.006)
+                    height: parent.height * (0.055 + ((index * 11) % 8) * 0.014)
+                    x: parent.width * (index / 34)
+                    y: parent.height - height
+                    color: "#07152f"
+                    opacity: 0.28
+                }
+            }
+
             // Horizonte de la ciudad: bloques oscuros de distintas alturas.
             Repeater {
                 model: 25
@@ -330,7 +379,7 @@ Window {
                         width: Math.max(2, parent.width * 0.12)
                         height: Math.max(3, parent.height * 0.035)
                         color: "#70dff4"
-                        opacity: 0.20
+                        opacity: 0.12 + (Math.sin(scene.motion / 13 + index * 1.7) + 1) * 0.09
                     }
                     Rectangle {
                         x: parent.width * 0.62
@@ -338,7 +387,28 @@ Window {
                         width: Math.max(2, parent.width * 0.12)
                         height: Math.max(3, parent.height * 0.035)
                         color: "#f05a91"
-                        opacity: 0.16
+                        opacity: 0.08 + (Math.sin(scene.motion / 17 + index * 2.3) + 1) * 0.07
+                    }
+                }
+            }
+
+            // Segunda capa urbana: edificios intermedios.
+            Repeater {
+                model: 18
+                delegate: Rectangle {
+                    width: parent.width * (0.025 + (index % 4) * 0.009)
+                    height: parent.height * (0.12 + ((index * 7) % 9) * 0.018)
+                    x: parent.width * (index / 18) + parent.width * 0.012
+                    y: parent.height - height
+                    color: index % 2 === 0 ? "#030c24" : "#081936"
+                    opacity: 0.62
+                    Rectangle {
+                        x: parent.width * 0.28
+                        y: parent.height * 0.22
+                        width: Math.max(2, parent.width * 0.10)
+                        height: Math.max(3, parent.height * 0.025)
+                        color: "#82eaff"
+                        opacity: 0.18 + (Math.sin(scene.motion / 15 + index) + 1) * 0.08
                     }
                 }
             }
@@ -378,6 +448,28 @@ Window {
                     height: parent.height * 0.52
                     color: "#04112d"
                 }
+                // Terrazas y coronas superpuestas para una silueta monumental.
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.18
+                    width: parent.width * 0.48
+                    height: parent.height * 0.035
+                    color: "#071b3c"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.39
+                    width: parent.width * 0.78
+                    height: parent.height * 0.045
+                    color: "#061632"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.60
+                    width: parent.width * 1.16
+                    height: parent.height * 0.05
+                    color: "#06132f"
+                }
                 Rectangle {
                     x: parent.width * 0.48
                     y: parent.height * 0.05
@@ -385,6 +477,22 @@ Window {
                     height: parent.height * 0.90
                     color: "#79eaff"
                     opacity: 0.42
+                }
+                Rectangle {
+                    x: parent.width * 0.25
+                    y: parent.height * 0.31
+                    width: 3
+                    height: parent.height * 0.18
+                    color: "#f05a91"
+                    opacity: 0.30
+                }
+                Rectangle {
+                    x: parent.width * 0.72
+                    y: parent.height * 0.52
+                    width: 3
+                    height: parent.height * 0.16
+                    color: "#79eaff"
+                    opacity: 0.28
                 }
             }
 
