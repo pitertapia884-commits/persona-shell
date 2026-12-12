@@ -267,6 +267,138 @@ Window {
             opacity: 0.16
         }
 
+        // Atmósfera de la Hora Oscura: luna velada y silueta urbana distante.
+        Item {
+            id: darkHourBackdrop
+            anchors.fill: parent
+            opacity: 0.9
+
+            Rectangle {
+                id: moonHalo
+                x: parent.width * 0.665
+                y: parent.height * 0.105
+                width: parent.height * 0.43
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.color: "#79dff4"
+                border.width: 2
+                opacity: 0.16
+            }
+            Rectangle {
+                x: moonHalo.x + moonHalo.width * 0.09
+                y: moonHalo.y + moonHalo.height * 0.09
+                width: moonHalo.width * 0.82
+                height: width
+                radius: width / 2
+                color: "#8acfe9"
+                opacity: 0.055
+            }
+            Rectangle {
+                x: moonHalo.x + moonHalo.width * 0.22
+                y: moonHalo.y + moonHalo.height * 0.22
+                width: moonHalo.width * 0.56
+                height: width
+                radius: width / 2
+                color: "#bceeff"
+                opacity: 0.12
+            }
+            Rectangle {
+                x: moonHalo.x + moonHalo.width * 0.39
+                y: moonHalo.y + moonHalo.height * 0.39
+                width: moonHalo.width * 0.22
+                height: width
+                radius: width / 2
+                color: "#d9f7ff"
+                opacity: 0.10
+            }
+
+            // Horizonte de la ciudad: bloques oscuros de distintas alturas.
+            Repeater {
+                model: 25
+                delegate: Rectangle {
+                    property real buildingWidth: parent.width * (0.018 + (index % 4) * 0.008)
+                    width: buildingWidth
+                    height: parent.height * (0.10 + ((index * 17) % 13) * 0.018)
+                    x: parent.width * (index / 25)
+                    y: parent.height - height
+                    color: index % 3 === 0 ? "#020a20" : "#06132e"
+                    opacity: 0.48
+                    Rectangle {
+                        x: parent.width * 0.22
+                        y: parent.height * 0.16
+                        width: Math.max(2, parent.width * 0.12)
+                        height: Math.max(3, parent.height * 0.035)
+                        color: "#70dff4"
+                        opacity: 0.20
+                    }
+                    Rectangle {
+                        x: parent.width * 0.62
+                        y: parent.height * 0.31
+                        width: Math.max(2, parent.width * 0.12)
+                        height: Math.max(3, parent.height * 0.035)
+                        color: "#f05a91"
+                        opacity: 0.16
+                    }
+                }
+            }
+
+            // Torre central escalonada, como una presencia lejana entre edificios.
+            Item {
+                x: parent.width * 0.79
+                y: parent.height * 0.43
+                width: parent.width * 0.10
+                height: parent.height * 0.57
+                opacity: 0.34
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+                    width: parent.width * 0.12
+                    height: parent.height * 0.16
+                    color: "#02091e"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.12
+                    width: parent.width * 0.34
+                    height: parent.height * 0.88
+                    color: "#02091e"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.27
+                    width: parent.width * 0.62
+                    height: parent.height * 0.73
+                    color: "#030d27"
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: parent.height * 0.48
+                    width: parent.width
+                    height: parent.height * 0.52
+                    color: "#04112d"
+                }
+                Rectangle {
+                    x: parent.width * 0.48
+                    y: parent.height * 0.05
+                    width: 2
+                    height: parent.height * 0.90
+                    color: "#79eaff"
+                    opacity: 0.42
+                }
+            }
+
+            // Línea de horizonte fría que separa el cielo de la ciudad.
+            Rectangle {
+                x: 0
+                y: parent.height * 0.91
+                width: parent.width
+                height: 2
+                color: "#7cecff"
+                opacity: 0.16
+            }
+        }
+
         // Grandes marcas gráficas en el borde: varias capas, no una silueta minimalista.
         Item {
             x: -parent.width * 0.08
