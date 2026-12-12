@@ -729,8 +729,11 @@ Window {
                     x: 0; y: 96
                     width: parent.width - 8; height: parent.height - 132
                     clip: true; spacing: -1
-                    bottomMargin: 44
                     model: scene.filteredApplications
+                    footer: Item {
+                        width: applicationList.width
+                        height: 90
+                    }
                     currentIndex: scene.selectedAppIndex
                     onCurrentIndexChanged: {
                         if (currentIndex >= 0)
