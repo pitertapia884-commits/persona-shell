@@ -42,7 +42,7 @@ Window {
     Shortcut {
         sequence: "Right"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea === "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: {
             scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
@@ -61,21 +61,21 @@ Window {
     Shortcut {
         sequence: "Up"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
     }
 
     Shortcut {
         sequence: "Return"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: scene.launchSelectedApplication()
     }
 
     Shortcut {
         sequence: "Enter"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && scene.appFocusArea !== "categories"
+        enabled: scene.currentPage === "Aplicación"
         onActivated: scene.launchSelectedApplication()
     }
 
