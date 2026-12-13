@@ -895,8 +895,7 @@ Window {
                         // Cada rótulo avanza en diagonal; el escalonamiento usa el ancho real.
                         property real stagger: menu.width * [0.00, 0.095, 0.035, 0.13, 0.07][index]
                         property real drift: 0
-                        x: stagger
-                        width: menuColumn.width - stagger
+                        width: menuColumn.width
                         height: menu.height * 0.145
                         z: selected ? 20 : 2
 
@@ -917,9 +916,9 @@ Window {
 
                         Item {
                             id: menuVisual
-                            x: 0
+                            x: menuEntry.stagger
                             y: menuEntry.drift
-                            width: Math.min(menuEntry.width,
+                            width: Math.min(menuEntry.width - menuEntry.stagger,
                                             Math.max(menuLabel.implicitWidth + 104, menu.width * 0.38))
                             height: parent.height
                             rotation: -7.5
