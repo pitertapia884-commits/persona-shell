@@ -890,11 +890,11 @@ Window {
                     property real stagger: [0, 17, 8, 25, 12][index]
                     property real drift: 0
                     x: stagger
-                    y: index * (menu.height * 0.155) + drift
+                    y: index * (menu.height * 0.19) + drift
                     width: menu.width - stagger
                     height: menu.height * 0.15
                     z: selected ? 10 : 2
-                    rotation: -7
+                    rotation: -0.5
                     Behavior on y {
                         NumberAnimation {
                             duration: scene.reducedMotion ? 0 : 230
