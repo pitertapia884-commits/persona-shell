@@ -224,11 +224,11 @@ Window {
             ParallelAnimation {
                 NumberAnimation {
                     target: scene; property: "uiScale"; to: 0.92
-                    duration: 190; easing.type: Easing.InCubic
+                    duration: scene.reducedMotion ? 0 : 190; easing.type: Easing.InCubic
                 }
                 NumberAnimation {
                     target: scene; property: "uiOpacity"; to: 0
-                    duration: 175; easing.type: Easing.InCubic
+                    duration: scene.reducedMotion ? 0 : 175; easing.type: Easing.InCubic
                 }
             }
 
@@ -245,19 +245,19 @@ Window {
             ParallelAnimation {
                 NumberAnimation {
                     target: scene; property: "uiScale"; to: 1
-                    duration: 470; easing.type: Easing.OutCubic
+                    duration: scene.reducedMotion ? 0 : 470; easing.type: Easing.OutCubic
                 }
                 NumberAnimation {
                     target: scene; property: "uiOpacity"; to: 1
-                    duration: 390; easing.type: Easing.OutCubic
+                    duration: scene.reducedMotion ? 0 : 390; easing.type: Easing.OutCubic
                 }
                 NumberAnimation {
                     target: scene; property: "transitionSweepPosition"; to: 1.20
-                    duration: 440; easing.type: Easing.OutCubic
+                    duration: scene.reducedMotion ? 0 : 440; easing.type: Easing.OutCubic
                 }
                 NumberAnimation {
                     target: scene; property: "transitionFlash"; to: 0
-                    duration: 460; easing.type: Easing.OutQuad
+                    duration: scene.reducedMotion ? 0 : 460; easing.type: Easing.OutQuad
                 }
             }
 
@@ -1044,6 +1044,7 @@ Window {
                 }
                 TextInput {
                     id: appSearch
+                    readOnly: scene.transitionBusy
                     x: 52; y: 5
                     width: parent.width - 78; height: 34
                     color: "#ffffff"; selectionColor: "#f45186"
