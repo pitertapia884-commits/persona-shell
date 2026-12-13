@@ -873,7 +873,7 @@ Window {
             rotation: -2
         }
 
-        // Menú principal: columna tipográfica diagonal inspirada en Persona 3 Reload.
+        // Menú principal: la columna distribuye las opciones sin coordenadas Y manuales.
         Item {
             id: menu
             visible: scene.currentPage === ""
@@ -882,79 +882,77 @@ Window {
             width: parent.width * 0.54
             height: parent.height * 0.56
 
-            Repeater {
-                model: scene.shellSections
-                delegate: Item {
-                    id: menuEntry
-                    property bool selected: index === scene.selectedIndex
-                    property real stagger: [0, 17, 8, 25, 12][index]
-                    property real drift: 0
-                    x: stagger
-                    y: index * (menu.height * 0.205) + drift
-                    width: menu.width - stagger
-                    height: menu.height * 0.13
-                    z: selected ? 10 : 2
-                    rotation: 0
-                    Behavior on y {
-                        NumberAnimation {
-                            duration: scene.reducedMotion ? 0 : 230
-                            easing.type: Easing.OutCubic
+            Column {
+                id: menuColumn
+                anchors.fill: parent
+                spacing: menu.height * 0.075
+
+                Repeater {
+                    model: scene.shellSections
+                    delegate: Item {
+                        id: menuEntry
+                        property bool selected: index === scene.selectedIndex
+                        property real stagger: [0, 17, 8, 25, 12][index]
+                        property real drift: 0
+                        x: stagger
+                        width: menuColumn.width - stagger
+                        height: menu.height * 0.13
+                        z: selected ? 10 : 2
+
+                        SequentialAnimation on drift {
+                            running: !scene.reducedMotion
+                            loops: Animation.Infinite
+                            NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1500 + index * 170; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0; duration: 1700 + index * 130; easing.type: Easing.InOutSine }
                         }
-                    }
 
-                    SequentialAnimation on drift {
-                        running: !scene.reducedMotion
-                        loops: Animation.Infinite
-                        NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1500 + index * 170; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 0; duration: 1700 + index * 130; easing.type: Easing.InOutSine }
-                    }
-
-                    Rectangle {
-                        visible: menuEntry.selected
-                        x: 0
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(parent.width * 0.88, menuLabel.implicitWidth + 38)
-                        height: parent.height * 0.72
-                        rotation: -2
-                        color: "#f45172"
                         Rectangle {
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            width: 14
-                            height: parent.height
-                            color: "#ffd2df"
-                            opacity: 0.85
-                            rotation: 8
+                            visible: menuEntry.selected
+                            x: 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(parent.width * 0.88, menuLabel.implicitWidth + 38)
+                            height: parent.height * 0.72
+                            rotation: -2
+                            color: "#f45172"
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                width: 14
+                                height: parent.height
+                                color: "#ffd2df"
+                                opacity: 0.85
+                                rotation: 8
+                            }
+                            Behavior on width {
+                                NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                            }
                         }
-                        Behavior on width {
-                            NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
-                        }
-                    }
 
-                    Text {
-                        id: menuLabel
-                        x: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 24
-                        text: modelData.toUpperCase()
-                        color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.68
-                        font.bold: true
-                        font.italic: true
-                        font.letterSpacing: menuEntry.selected ? 1.1 : 0.4
-                        elide: Text.ElideRight
-                        Behavior on font.pixelSize {
-                            NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                        Text {
+                            id: menuLabel
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 24
+                            text: modelData.toUpperCase()
+                            color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
+                            font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.68
+                            font.bold: true
+                            font.italic: true
+                            font.letterSpacing: menuEntry.selected ? 1.1 : 0.4
+                            elide: Text.ElideRight
+                            Behavior on font.pixelSize {
+                                NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                            }
+                            Behavior on color { ColorAnimation { duration: 160 } }
                         }
-                        Behavior on color { ColorAnimation { duration: 160 } }
-                    }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: !scene.transitionBusy
-                        onClicked: {
-                            scene.selectedIndex = index
-                            scene.navigateTo(modelData)
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !scene.transitionBusy
+                            onClicked: {
+                                scene.selectedIndex = index
+                                scene.navigateTo(modelData)
+                            }
                         }
                     }
                 }
