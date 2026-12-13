@@ -752,7 +752,7 @@ Window {
         // Indicador ambiental: lectura visual discreta de la señal de SEES.
         Item {
             x: parent.width * 0.865
-            y: parent.height * 0.345
+            y: parent.height * 0.37
             width: parent.width * 0.105
             height: 34
             opacity: 0.72
