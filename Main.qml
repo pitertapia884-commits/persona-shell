@@ -873,7 +873,7 @@ Window {
             rotation: -2
         }
 
-        // Menú principal: la columna distribuye las opciones sin coordenadas Y manuales.
+        // Menú principal: columna estable con etiquetas diagonales al estilo Persona 3 Reload.
         Item {
             id: menu
             visible: scene.currentPage === ""
@@ -885,14 +885,14 @@ Window {
             Column {
                 id: menuColumn
                 anchors.fill: parent
-                spacing: menu.height * 0.075
+                spacing: menu.height * 0.085
 
                 Repeater {
                     model: scene.shellSections
                     delegate: Item {
                         id: menuEntry
                         property bool selected: index === scene.selectedIndex
-                        property real stagger: [0, 17, 8, 25, 12][index]
+                        property real stagger: [0, 18, 8, 26, 13][index]
                         property real drift: 0
                         x: stagger
                         width: menuColumn.width - stagger
@@ -902,48 +902,70 @@ Window {
                         SequentialAnimation on drift {
                             running: !scene.reducedMotion
                             loops: Animation.Infinite
-                            NumberAnimation { to: index % 2 === 0 ? 1.2 : -1.2; duration: 1500 + index * 170; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 1700 + index * 130; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: index % 2 === 0 ? 1.1 : -1.1; duration: 1650 + index * 150; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0; duration: 1750 + index * 120; easing.type: Easing.InOutSine }
                         }
 
-                        Rectangle {
-                            visible: menuEntry.selected
+                        Item {
+                            id: menuVisual
                             x: 0
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(parent.width * 0.88, menuLabel.implicitWidth + 38)
-                            height: parent.height * 0.72
-                            rotation: -2
-                            color: "#f45172"
-                            Rectangle {
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                width: 14
-                                height: parent.height
-                                color: "#ffd2df"
-                                opacity: 0.85
-                                rotation: 8
+                            y: menuEntry.drift
+                            width: Math.min(menuEntry.width, menu.width * 0.82)
+                            height: parent.height
+                            rotation: -3.5
+                            scale: menuEntry.selected ? 1.09 : 1.0
+                            transformOrigin: Item.Left
+                            Behavior on scale {
+                                NumberAnimation { duration: 220; easing.type: Easing.OutBack }
                             }
-                            Behavior on width {
-                                NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
-                            }
-                        }
 
-                        Text {
-                            id: menuLabel
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 24
-                            text: modelData.toUpperCase()
-                            color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
-                            font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.68
-                            font.bold: true
-                            font.italic: true
-                            font.letterSpacing: menuEntry.selected ? 1.1 : 0.4
-                            elide: Text.ElideRight
-                            Behavior on font.pixelSize {
-                                NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                            Rectangle {
+                                visible: menuEntry.selected
+                                x: 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(parent.width * 0.92, menuLabel.implicitWidth + 54)
+                                height: parent.height * 0.76
+                                rotation: -2
+                                color: "#f45172"
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    width: 15
+                                    height: parent.height
+                                    color: "#ffd2df"
+                                    opacity: 0.9
+                                    rotation: 8
+                                }
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.bottom: parent.bottom
+                                    width: parent.width * 0.34
+                                    height: 3
+                                    color: "#ffffff"
+                                    opacity: 0.72
+                                }
+                                Behavior on width {
+                                    NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                                }
                             }
-                            Behavior on color { ColorAnimation { duration: 160 } }
+
+                            Text {
+                                id: menuLabel
+                                x: 15
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 30
+                                text: modelData.toUpperCase()
+                                color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
+                                font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.72
+                                font.bold: true
+                                font.italic: true
+                                font.letterSpacing: menuEntry.selected ? 1.25 : 0.65
+                                elide: Text.ElideRight
+                                Behavior on font.pixelSize {
+                                    NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                                }
+                                Behavior on color { ColorAnimation { duration: 160 } }
+                            }
                         }
 
                         MouseArea {
