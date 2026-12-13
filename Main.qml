@@ -858,7 +858,7 @@ Window {
 
         Rectangle {
             x: parent.width * 0.315
-            y: parent.height * 0.345
+            y: parent.height * 0.40
             width: parent.width * 0.18
             height: 5
             color: "#f34f86"
