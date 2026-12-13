@@ -878,7 +878,7 @@ Window {
             id: menu
             visible: scene.currentPage === ""
             x: parent.width * 0.285
-            y: parent.height * 0.345
+            y: parent.height * 0.40
             width: parent.width * 0.64
             height: parent.height * 0.62
 
