@@ -873,98 +873,138 @@ Window {
             rotation: -2
         }
 
-        // Menú principal: columna estable con etiquetas diagonales al estilo Persona 3 Reload.
+        // Menú principal: composición diagonal escalonada, con placas de selección.
         Item {
             id: menu
             visible: scene.currentPage === ""
-            x: parent.width * 0.315
-            y: parent.height * 0.405
-            width: parent.width * 0.54
-            height: parent.height * 0.56
+            x: parent.width * 0.285
+            y: parent.height * 0.345
+            width: parent.width * 0.64
+            height: parent.height * 0.62
 
             Column {
                 id: menuColumn
                 anchors.fill: parent
-                spacing: menu.height * 0.085
+                spacing: menu.height * 0.045
 
                 Repeater {
                     model: scene.shellSections
                     delegate: Item {
                         id: menuEntry
                         property bool selected: index === scene.selectedIndex
-                        property real stagger: [0, 18, 8, 26, 13][index]
+                        // Cada rótulo avanza en diagonal; el escalonamiento usa el ancho real.
+                        property real stagger: menu.width * [0.00, 0.095, 0.035, 0.13, 0.07][index]
                         property real drift: 0
                         x: stagger
                         width: menuColumn.width - stagger
-                        height: menu.height * 0.13
-                        z: selected ? 10 : 2
+                        height: menu.height * 0.145
+                        z: selected ? 20 : 2
 
                         SequentialAnimation on drift {
                             running: !scene.reducedMotion
                             loops: Animation.Infinite
-                            NumberAnimation { to: index % 2 === 0 ? 1.1 : -1.1; duration: 1650 + index * 150; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0; duration: 1750 + index * 120; easing.type: Easing.InOutSine }
+                            NumberAnimation {
+                                to: index % 2 === 0 ? -1.4 : 1.4
+                                duration: 1900 + index * 170
+                                easing.type: Easing.InOutSine
+                            }
+                            NumberAnimation {
+                                to: 0
+                                duration: 1900 + index * 130
+                                easing.type: Easing.InOutSine
+                            }
                         }
 
                         Item {
                             id: menuVisual
                             x: 0
                             y: menuEntry.drift
-                            width: Math.min(menuEntry.width, menu.width * 0.82)
+                            width: Math.min(menuEntry.width,
+                                            Math.max(menuLabel.implicitWidth + 104, menu.width * 0.38))
                             height: parent.height
-                            rotation: -3.5
-                            scale: menuEntry.selected ? 1.09 : 1.0
+                            rotation: -7.5
+                            scale: menuEntry.selected ? 1.075 : 1.0
                             transformOrigin: Item.Left
                             Behavior on scale {
-                                NumberAnimation { duration: 220; easing.type: Easing.OutBack }
+                                NumberAnimation { duration: 240; easing.type: Easing.OutBack }
                             }
 
+                            // Placa principal: pertenece a la opción activa.
                             Rectangle {
+                                id: selectedPlate
                                 visible: menuEntry.selected
-                                x: 0
+                                x: -8
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(parent.width * 0.92, menuLabel.implicitWidth + 54)
-                                height: parent.height * 0.76
-                                rotation: -2
-                                color: "#f45172"
+                                width: Math.min(parent.width, menuLabel.implicitWidth + 82)
+                                height: parent.height * 0.79
+                                rotation: -2.5
+                                color: "#f45186"
+
                                 Rectangle {
                                     anchors.right: parent.right
                                     anchors.top: parent.top
-                                    width: 15
+                                    width: 13
                                     height: parent.height
                                     color: "#ffd2df"
-                                    opacity: 0.9
-                                    rotation: 8
+                                    opacity: 0.95
+                                    rotation: 7
                                 }
                                 Rectangle {
                                     anchors.left: parent.left
                                     anchors.bottom: parent.bottom
-                                    width: parent.width * 0.34
-                                    height: 3
+                                    width: parent.width * 0.38
+                                    height: 4
                                     color: "#ffffff"
-                                    opacity: 0.72
+                                    opacity: 0.82
+                                }
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    width: parent.width * 0.18
+                                    height: 3
+                                    color: "#8d102d"
+                                    opacity: 0.65
                                 }
                                 Behavior on width {
-                                    NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                                    NumberAnimation { duration: 210; easing.type: Easing.OutCubic }
                                 }
+                            }
+
+                            // Acento lateral para dar continuidad a la diagonal incluso sin selección.
+                            Rectangle {
+                                visible: !menuEntry.selected
+                                x: 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 5
+                                height: parent.height * 0.54
+                                color: index % 2 === 0 ? "#f45186" : "#55e8ff"
+                                opacity: 0.9
+                                rotation: -2
                             }
 
                             Text {
                                 id: menuLabel
-                                x: 15
+                                x: 19
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 30
+                                width: parent.width - 38
                                 text: modelData.toUpperCase()
-                                color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
-                                font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.72
+                                color: menuEntry.selected
+                                       ? "#8d102d"
+                                       : (index % 2 === 0 ? "#ffffff" : "#8deeff")
+                                font.pixelSize: menuEntry.selected
+                                                ? parent.height * 0.72
+                                                : parent.height * 0.66
                                 font.bold: true
                                 font.italic: true
-                                font.letterSpacing: menuEntry.selected ? 1.25 : 0.65
+                                font.letterSpacing: menuEntry.selected ? 1.8 : 1.15
                                 elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
                                 Behavior on font.pixelSize {
-                                    NumberAnimation { duration: 180; easing.type: Easing.OutBack }
+                                    NumberAnimation { duration: 210; easing.type: Easing.OutBack }
                                 }
-                                Behavior on color { ColorAnimation { duration: 160 } }
+                                Behavior on color {
+                                    ColorAnimation { duration: 170 }
+                                }
                             }
                         }
 
@@ -980,7 +1020,6 @@ Window {
                 }
             }
         }
-
         // Pantalla de sección con una entrada visual más marcada.
         Item {
             id: sectionPage
