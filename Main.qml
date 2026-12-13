@@ -14,12 +14,13 @@ Window {
     Shortcut {
         sequence: "Escape"
         context: Qt.WindowShortcut
+        enabled: !scene.transitionBusy
         onActivated: {
             if (scene.currentPage === "Aplicación" && appSearch.text.length > 0) {
                 appSearch.text = ""
                 appSearch.forceActiveFocus()
             } else if (scene.currentPage !== "") {
-                scene.currentPage = ""
+                scene.navigateTo("")
                 scene.forceActiveFocus()
             } else {
                 window.close()
@@ -30,7 +31,7 @@ Window {
     Shortcut {
         sequence: "Left"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus
+        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus && !scene.transitionBusy
         onActivated: {
             scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.max(0, scene.selectedCategoryIndex - 1)
@@ -42,7 +43,7 @@ Window {
     Shortcut {
         sequence: "Right"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus
+        enabled: scene.currentPage === "Aplicación" && !appSearch.activeFocus && !scene.transitionBusy
         onActivated: {
             scene.appFocusArea = "categories"
             scene.selectedCategoryIndex = Math.min(scene.appCategories.length - 1, scene.selectedCategoryIndex + 1)
@@ -54,57 +55,57 @@ Window {
     Shortcut {
         sequence: "Down"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !scene.transitionBusy
         onActivated: scene.selectApplication(Math.min(scene.selectedAppIndex + 1, scene.filteredApplications.length - 1))
     }
 
     Shortcut {
         sequence: "Up"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !scene.transitionBusy
         onActivated: scene.selectApplication(Math.max(scene.selectedAppIndex - 1, 0))
     }
 
     Shortcut {
         sequence: "Return"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !scene.transitionBusy
         onActivated: scene.launchSelectedApplication()
     }
 
     Shortcut {
         sequence: "Enter"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === "Aplicación"
+        enabled: scene.currentPage === "Aplicación" && !scene.transitionBusy
         onActivated: scene.launchSelectedApplication()
     }
 
     Shortcut {
         sequence: "Down"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === ""
+        enabled: scene.currentPage === "" && !scene.transitionBusy
         onActivated: scene.selectedIndex = (scene.selectedIndex + 1) % scene.shellSections.length
     }
 
     Shortcut {
         sequence: "Up"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === ""
+        enabled: scene.currentPage === "" && !scene.transitionBusy
         onActivated: scene.selectedIndex = (scene.selectedIndex - 1 + scene.shellSections.length) % scene.shellSections.length
     }
 
     Shortcut {
         sequence: "Return"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === ""
-        onActivated: scene.currentPage = scene.shellSections[scene.selectedIndex]
+        enabled: scene.currentPage === "" && !scene.transitionBusy
+        onActivated: scene.navigateTo(scene.shellSections[scene.selectedIndex])
     }
 
     Shortcut {
         sequence: "Enter"
         context: Qt.WindowShortcut
-        enabled: scene.currentPage === ""
-        onActivated: scene.currentPage = scene.shellSections[scene.selectedIndex]
+        enabled: scene.currentPage === "" && !scene.transitionBusy
+        onActivated: scene.navigateTo(scene.shellSections[scene.selectedIndex])
     }
 
     Item {
@@ -116,6 +117,12 @@ Window {
         property var sectionCodes: ["01", "02", "03", "04", "05"]
         property int selectedIndex: 0
         property string currentPage: ""
+        property bool transitionBusy: false
+        property string transitionTarget: ""
+        property real uiScale: 1
+        property real uiOpacity: 1
+        property real transitionFlash: 0
+        property real transitionSweepPosition: -0.35
         property real motion: 0
         property bool reducedMotion: false
         property string appSearchText: ""
@@ -127,6 +134,14 @@ Window {
         property var appCategories: ["Todas"]
         property var selectedApp: null
         property string appLaunchStatus: ""
+
+        function navigateTo(page) {
+            if (transitionBusy || page === currentPage)
+                return
+            transitionTarget = page
+            transitionBusy = true
+            pageTransition.restart()
+        }
 
         function normalizeSearch(value) {
             return String(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -201,6 +216,52 @@ Window {
                 refreshApplications()
                 Qt.callLater(function() { appSearch.forceActiveFocus() })
             }
+        }
+
+        SequentialAnimation {
+            id: pageTransition
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: scene; property: "uiScale"; to: 0.92
+                    duration: 190; easing.type: Easing.InCubic
+                }
+                NumberAnimation {
+                    target: scene; property: "uiOpacity"; to: 0
+                    duration: 175; easing.type: Easing.InCubic
+                }
+            }
+
+            ScriptAction {
+                script: {
+                    scene.currentPage = scene.transitionTarget
+                    scene.uiScale = 1.09
+                    scene.uiOpacity = 0.12
+                    scene.transitionSweepPosition = -0.35
+                    scene.transitionFlash = 1
+                }
+            }
+
+            ParallelAnimation {
+                NumberAnimation {
+                    target: scene; property: "uiScale"; to: 1
+                    duration: 470; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: scene; property: "uiOpacity"; to: 1
+                    duration: 390; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: scene; property: "transitionSweepPosition"; to: 1.20
+                    duration: 440; easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: scene; property: "transitionFlash"; to: 0
+                    duration: 460; easing.type: Easing.OutQuad
+                }
+            }
+
+            ScriptAction { script: scene.transitionBusy = false }
         }
 
         Connections {
@@ -730,6 +791,14 @@ Window {
             rotation: -11
         }
 
+        // La interfaz frontal se anima como una sola composición; el fondo queda independiente.
+        Item {
+            id: uiLayer
+            anchors.fill: parent
+            scale: scene.uiScale
+            opacity: scene.uiOpacity
+            transformOrigin: Item.Center
+
         // Cabecera con jerarquía fuerte.
         Text {
             x: parent.width * 0.045
@@ -826,6 +895,12 @@ Window {
                     height: menu.height * 0.15
                     z: selected ? 10 : 2
                     rotation: -7
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: scene.reducedMotion ? 0 : 230
+                            easing.type: Easing.OutCubic
+                        }
+                    }
 
                     SequentialAnimation on drift {
                         running: !scene.reducedMotion
@@ -876,9 +951,10 @@ Window {
 
                     MouseArea {
                         anchors.fill: parent
+                        enabled: !scene.transitionBusy
                         onClicked: {
                             scene.selectedIndex = index
-                            scene.currentPage = modelData
+                            scene.navigateTo(modelData)
                         }
                     }
                 }
@@ -1311,6 +1387,36 @@ Window {
             font.letterSpacing: 2
         }
 
+        } // uiLayer: no incluye el fondo animado.
 
+        // Barrido de luz cian entre pantallas; el fondo permanece independiente.
+        Item {
+            anchors.fill: parent
+            z: 1000
+            visible: scene.transitionBusy
+
+            Rectangle {
+                x: scene.transitionSweepPosition * parent.width
+                y: -parent.height * 0.18
+                width: parent.width * 0.16
+                height: parent.height * 1.36
+                rotation: 17
+                opacity: scene.transitionFlash * 0.34
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#00bfe9" }
+                    GradientStop { position: 0.48; color: "#d8fbff" }
+                    GradientStop { position: 1.0; color: "#00bfe9" }
+                }
+            }
+            Rectangle {
+                x: scene.transitionSweepPosition * parent.width + parent.width * 0.11
+                y: -parent.height * 0.12
+                width: parent.width * 0.012
+                height: parent.height * 1.24
+                rotation: 17
+                color: "#ff6b9c"
+                opacity: scene.transitionFlash * 0.72
+            }
+        }
     }
 }
