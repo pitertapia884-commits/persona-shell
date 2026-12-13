@@ -880,7 +880,7 @@ Window {
             x: parent.width * 0.315
             y: parent.height * 0.405
             width: parent.width * 0.54
-            height: parent.height * 0.49
+            height: parent.height * 0.56
 
             Repeater {
                 model: scene.shellSections
@@ -890,11 +890,11 @@ Window {
                     property real stagger: [0, 17, 8, 25, 12][index]
                     property real drift: 0
                     x: stagger
-                    y: index * (menu.height * 0.19) + drift
+                    y: index * (menu.height * 0.205) + drift
                     width: menu.width - stagger
-                    height: menu.height * 0.15
+                    height: menu.height * 0.13
                     z: selected ? 10 : 2
-                    rotation: -0.5
+                    rotation: 0
                     Behavior on y {
                         NumberAnimation {
                             duration: scene.reducedMotion ? 0 : 230
@@ -938,7 +938,7 @@ Window {
                         width: parent.width - 24
                         text: modelData.toUpperCase()
                         color: menuEntry.selected ? "#8d102d" : (index % 2 === 0 ? "#ffffff" : "#8deeff")
-                        font.pixelSize: menuEntry.selected ? parent.height * 0.82 : parent.height * 0.72
+                        font.pixelSize: menuEntry.selected ? parent.height * 0.78 : parent.height * 0.68
                         font.bold: true
                         font.italic: true
                         font.letterSpacing: menuEntry.selected ? 1.1 : 0.4
