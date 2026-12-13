@@ -885,7 +885,7 @@ Window {
             Column {
                 id: menuColumn
                 anchors.fill: parent
-                spacing: menu.height * 0.045
+                spacing: menu.height * 0.025
 
                 Repeater {
                     model: scene.shellSections
@@ -896,7 +896,7 @@ Window {
                         property real stagger: menu.width * [0.00, 0.095, 0.035, 0.13, 0.07][index]
                         property real drift: 0
                         width: menuColumn.width
-                        height: menu.height * 0.145
+                        height: menu.height * 0.125
                         z: selected ? 20 : 2
 
                         SequentialAnimation on drift {
@@ -922,7 +922,7 @@ Window {
                                             Math.max(menuLabel.implicitWidth + 104, menu.width * 0.38))
                             height: parent.height
                             rotation: -7.5
-                            scale: menuEntry.selected ? 1.075 : 1.0
+                            scale: menuEntry.selected ? 1.045 : 1.0
                             transformOrigin: Item.Left
                             Behavior on scale {
                                 NumberAnimation { duration: 240; easing.type: Easing.OutBack }
@@ -934,15 +934,15 @@ Window {
                                 visible: menuEntry.selected
                                 x: -8
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(parent.width, menuLabel.implicitWidth + 82)
-                                height: parent.height * 0.79
+                                width: Math.min(parent.width, menuLabel.implicitWidth + 68)
+                                height: parent.height * 0.74
                                 rotation: -2.5
                                 color: "#f45186"
 
                                 Rectangle {
                                     anchors.right: parent.right
                                     anchors.top: parent.top
-                                    width: 13
+                                    width: 10
                                     height: parent.height
                                     color: "#ffd2df"
                                     opacity: 0.95
@@ -951,8 +951,8 @@ Window {
                                 Rectangle {
                                     anchors.left: parent.left
                                     anchors.bottom: parent.bottom
-                                    width: parent.width * 0.38
-                                    height: 4
+                                    width: parent.width * 0.34
+                                    height: 3
                                     color: "#ffffff"
                                     opacity: 0.82
                                 }
@@ -983,19 +983,19 @@ Window {
 
                             Text {
                                 id: menuLabel
-                                x: 19
+                                x: 16
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 38
+                                width: parent.width - 32
                                 text: modelData.toUpperCase()
                                 color: menuEntry.selected
                                        ? "#8d102d"
                                        : (index % 2 === 0 ? "#ffffff" : "#8deeff")
                                 font.pixelSize: menuEntry.selected
-                                                ? parent.height * 0.72
-                                                : parent.height * 0.66
+                                                ? parent.height * 0.66
+                                                : parent.height * 0.60
                                 font.bold: true
                                 font.italic: true
-                                font.letterSpacing: menuEntry.selected ? 1.8 : 1.15
+                                font.letterSpacing: menuEntry.selected ? 1.4 : 0.9
                                 elide: Text.ElideRight
                                 verticalAlignment: Text.AlignVCenter
                                 Behavior on font.pixelSize {
